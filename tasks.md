@@ -4,14 +4,14 @@ Documento de seguimiento de tareas y validaciones paso a paso. Cada tarea pasa p
 
 ---
 
-## Backlog preventivo: reglas Jersey 2027 (PENDIENTE)
+## Reglas Jersey 2027 (DESPLEGADAS Y VERIFICADAS)
 
 > Alcance autorizado por el operador el 30 de diciembre de 2026: buscar las reglas oficiales de 2027 y aplicarlas en Field Hours. Los resultados de 2026 no cambian y los años sin reglas siguen fallando cerrado. Detalle y fuentes en `docs/PAYROLL_CALCULATIONS.md`.
 
 - [x] **JER-2027-01 (Fuentes oficiales y alcance)**: Verificadas en gov.je y en la Orden de cotizaciones de 1975 las reglas 2027 para contribución primaria del trabajador (6%, mínimos £150/£647, tope £6,312), redondeos y tratamiento semanal/mensual; documentadas la fecha de consulta y las discrepancias. ITIS continúa siendo un valor confirmado del aviso individual, no una tasa global inventada.
 - [x] **JER-2027-02 (Ruleset versionado)**: Incorporado el conjunto 2027, elegido por la fecha de pago, sin modificar resultados 2026. `RULES_NOT_AVAILABLE` se mantiene para años no configurados.
 - [x] **JER-2027-03 (QA y documentación)**: Cubiertos límites de año, semana que cruza el año, meses calendario, fechas de pago, acumulado mensual de Social Security, aritmética en enteros, aviso de ITIS vencido y PDF. Worker 65/65, PDF 6/6 y E2E 54/54; `BRIEF.md`, `STACK.md` y esta guía actualizados.
-- [ ] **JER-2027-04 (Corte productivo autorizado)**: Ejecutar autocrítica de seguridad y QA, preparar rollback, obtener autorización explícita y verificar Worker/frontend/monitor después del despliegue. No usar PII ni cálculos autenticados con datos reales como smoke sintético.
+- [x] **JER-2027-04 (Corte productivo autorizado)**: Worker y frontend publicados y verificados el 30 de diciembre de 2026, sin PII ni cálculos autenticados con datos reales; versiones, evidencia y rollback en `docs/RELEASE-2026-12-30-jersey-2027-rules.md`.
 
 ## Fase 11: Salary Advice automático desde perfil y horas guardadas (DESPLEGADA Y VERIFICADA)
 
