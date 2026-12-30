@@ -45,3 +45,31 @@ git diff --check             -> correcto
 - No quedan vulnerabilidades conocidas según el audit ejecutado.
 - El aumento del chunk `xlsx` (aprox. 16 KiB gzip) se acepta frente a eliminar dos vulnerabilidades altas en un parser que procesa archivos aportados por usuarios.
 - No hubo despliegue, migración D1 ni interacción con producción.
+
+## Actualización del 30 de diciembre de 2026
+
+`npm audit` marcaba 19 paquetes (2 críticos, 4 altos y 13 moderados) por avisos publicados después de
+octubre, y eso dejaba en rojo el último paso de `Verify`.
+
+| Paquete | Antes | Después | Aviso que corrige |
+|---|---|---|---|
+| `vite` | 8.3.5 | 8.3.8 | Ejecución de código desde la red en el servidor de desarrollo ([GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7)). |
+| `cross-spawn` | 7.0.6 | 7.1.2 | Inyección de comandos en Windows ([GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) y dos más). Solo lo usa ESLint. |
+| `react-router-dom` | 7.18.2 | 7.18.7 | Seis avisos de `react-router`. A esta app, que usa el modo declarativo, solo le toca el de rutas largas ([GHSA-x8j4-g9rr-8j87](https://github.com/advisories/GHSA-x8j4-g9rr-8j87)). |
+| `ws` | 8.21.0 y 8.21.3 | 8.23.2, por `overrides` | Consumo de memoria sin límite ([GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr)). Llega por Wrangler y por Supabase; Wrangler sigue en 4.127.1. |
+| `postcss-selector-parser` | 6.1.5 | 6.1.6, por `overrides` | Consumo de CPU al leer selectores. Solo se usa al compilar. |
+| `typescript-eslint` y `semver` | 8.38.0 y 7.8.5 | 8.76.0 y 7.8.6 | Consumo de CPU en `minimatch` y `semver`. Solo se usan en el lint. |
+
+- Solo entraron versiones con más de dos semanas publicadas y ninguna ejecuta scripts al instalarse, así que
+  `allowScripts` no cambia. `npm audit signatures` verificó las firmas del registro.
+- Queda un aviso moderado: `minimatch` 11.0.13, dentro de `typescript-eslint`. Está corregido desde la 11.0.25,
+  publicada el 25 de diciembre; se deja para la próxima actualización porque solo lo usa el lint con los
+  patrones de este repositorio.
+- El código del Worker sale byte a byte igual, así que la API no se vuelve a desplegar.
+- `npm run verify` completo: typechecks, lint, build, SheetJS, Worker 65/65, PDF 6/6, operaciones 4/4, ensayo
+  D1, E2E 54/54 y `npm audit --audit-level=high`. Legibilidad 30/30 en Chromium, Firefox y WebKit.
+- La web sale con los mismos 67 archivos y el mismo CSS. Se comparó la compilación anterior con la nueva, sin red
+  y con datos inventados: todas las rutas sin sesión a 390 y 1280 px, y las de BuildTrack con sesión de encargado y
+  de trabajador, tocando hasta 18 botones por pantalla. Misma dirección, mismo texto y misma imagen; solo cambia
+  el QR de invitación, que es aleatorio.
+- Volver atrás: `git revert` de este commit, o promover en Vercel `fieldhours-62iq0n6jv`.

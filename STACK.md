@@ -100,6 +100,7 @@ SPA/PWA de gestión de personal y operaciones de obra construida con React/TypeS
 
 - Auditoría inicial del 25 de agosto de 2026: 12 vulnerabilidades altas, 1 moderada y 0 críticas.
 - Estado corregido: `npm audit` reporta 0 vulnerabilidades después de actualizar React Router 7.18.2, Vite 8.2.2, PostCSS 8.5.26, SheetJS CE 0.20.3 y transitivas compatibles; Playwright quedó correctamente limitado a `devDependencies`.
+- Actualización del 30 de diciembre de 2026: Vite 8.3.8, React Router 7.18.7 y transitivas; `npm audit` queda sin avisos altos ni críticos y con uno moderado en el lint. Detalle en `qa/DEPENDENCY_SECURITY_REPORT.md`.
 - Regresión: typecheck frontend/Worker, lint, build, 5/5 E2E y smoke SheetJS aprobados. Evidencia detallada en `qa/DEPENDENCY_SECURITY_REPORT.md`.
 
 ## Modelo recomendado

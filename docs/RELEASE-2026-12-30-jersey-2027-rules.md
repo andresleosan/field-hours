@@ -37,7 +37,8 @@ Reglas, fuentes y límites conocidos: `docs/PAYROLL_CALCULATIONS.md`.
 
 `Verify` termina en rojo en su último paso, `npm audit --audit-level=high`, por avisos publicados
 después de octubre sobre dependencias que esta release no toca (`vite`, `ws`, `cross-spawn`,
-`react-router`). El commit anterior da el mismo resultado hoy.
+`react-router`). El commit anterior da el mismo resultado hoy. Se corrigió el mismo día, después de esta
+release, con la actualización de `qa/DEPENDENCY_SECURITY_REPORT.md`.
 
 GitHub había desactivado `Production health` el 28 de diciembre por 60 días sin actividad en el
 repositorio. Quedó activo otra vez y su ejecución manual `52838846531` terminó en `success`.
