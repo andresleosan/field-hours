@@ -5,10 +5,19 @@ import { getSalaryAdviceSettings } from "./payrollSettings";
 import { aggregateCompletedShifts } from "./shiftMetrics";
 import type { AuthContext } from "./types";
 
-const RULES_YEAR = 2026;
+/**
+ * Worker (Class 1 primary) Social Security by year of payment, amounts in pence.
+ * Sources in docs/PAYROLL_CALCULATIONS.md. Years without an entry are rejected.
+ */
+const SOCIAL_SECURITY_RULES: Record<string, { weeklyMinimum: number; monthlyMinimum: number; monthlyLimit: number } | null> = {
+  "2026": null, // Fixed 6% of the whole gross, without minimum or limit: operator decision (E17).
+  "2027": { weeklyMinimum: 150_00, monthlyMinimum: 647_00, monthlyLimit: 6_312_00 },
+};
 
 export type SalaryAdvicePeriodType = "weekly" | "monthly";
-export type SalaryAdviceWarningCode = "WEEKLY_SOCIAL_SECURITY_RECONCILIATION_REQUIRED";
+export type SalaryAdviceWarningCode =
+  | "WEEKLY_SOCIAL_SECURITY_RECONCILIATION_REQUIRED"
+  | "ITIS_RATE_SAVED_BEFORE_PAY_YEAR";
 
 export interface SalaryAdvice {
   calculatedAt: string;
@@ -74,6 +83,12 @@ function isoDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
+function addDays(value: string, days: number): string {
+  const date = new Date(`${value}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return isoDate(date);
+}
+
 export function parseSalaryAdvicePeriod(
   periodType: unknown,
   periodStartValue: unknown,
@@ -85,8 +100,9 @@ export function parseSalaryAdvicePeriod(
   const start = parseDate(periodStartValue, "Period start");
   const payDate = parseDate(payDateValue, "Pay date");
   const startDate = new Date(`${start}T00:00:00Z`);
-  if (startDate.getUTCFullYear() !== RULES_YEAR) {
-    throw new ApiError(409, "RULES_NOT_AVAILABLE", `Jersey payroll rules are configured for ${RULES_YEAR} only.`);
+  // The pay date decides the rules: Jersey treats earnings paid in a month as earnings of that month.
+  if ([start, payDate].some((date) => !(date.slice(0, 4) in SOCIAL_SECURITY_RULES))) {
+    throw new ApiError(409, "RULES_NOT_AVAILABLE", `Jersey payroll rules are configured for ${Object.keys(SOCIAL_SECURITY_RULES).join(" and ")} only.`);
   }
 
   let endDate: Date;
@@ -103,13 +119,26 @@ export function parseSalaryAdvicePeriod(
     endDate = new Date(Date.UTC(startDate.getUTCFullYear(), startDate.getUTCMonth() + 1, 0));
   }
   const end = isoDate(endDate);
-  if (endDate.getUTCFullYear() !== RULES_YEAR || Number(payDate.slice(0, 4)) !== RULES_YEAR) {
-    throw new ApiError(409, "RULES_NOT_AVAILABLE", `The full period and pay date must use the configured ${RULES_YEAR} rules.`);
-  }
   if (payDate < start) {
     throw new ApiError(400, "INVALID_PERIOD", "Pay date cannot be before the selected period starts.");
   }
   return { type: periodType, start, end, payDate };
+}
+
+/**
+ * Start of the first period paid within `span` ("2027" or "2027-01"), counting back from this one.
+ * Past pay dates are not stored, so every period is assumed to be paid with the same delay as this one.
+ * ponytail: a payment a whole period late counts as a one-off; irregular pay days need a ledger of payments.
+ */
+export function firstStartPaidWithin(period: SalaryAdvicePeriod, span: string): string {
+  const daysLate = (Date.parse(period.payDate) - Date.parse(period.end)) / 86_400_000;
+  const delay = daysLate < (period.type === "weekly" ? 7 : 28) ? daysLate : 0;
+  let start = period.start;
+  for (;;) {
+    const previousEnd = addDays(start, -1);
+    if (!addDays(previousEnd, delay).startsWith(span)) return start;
+    start = period.type === "weekly" ? addDays(start, -7) : `${previousEnd.slice(0, 7)}-01`;
+  }
 }
 
 function money(pence: number): number {
@@ -122,6 +151,22 @@ function percentage(basisPoints: number): number {
 
 export function calculateMonthlyWorkerSocialSecurity(grossPence: number): number {
   return Math.max(0, Math.round(grossPence * 600 / 10_000));
+}
+
+export function calculateWorkerSocialSecurity(
+  payYear: string,
+  periodType: SalaryAdvicePeriodType,
+  grossPence: number,
+  paidEarlierInMonthPence = 0,
+): number {
+  const rules = SOCIAL_SECURITY_RULES[payYear];
+  if (!rules) return calculateMonthlyWorkerSocialSecurity(grossPence);
+  const weekly = periodType === "weekly";
+  // gov.je: weekly wages are rounded down to 25p and monthly wages to the pound.
+  const step = weekly ? 25 : 100;
+  const earnings = Math.floor(grossPence / step) * step;
+  if (earnings < (weekly ? rules.weeklyMinimum : rules.monthlyMinimum)) return 0;
+  return calculateMonthlyWorkerSocialSecurity(Math.min(earnings, rules.monthlyLimit - paidEarlierInMonthPence));
 }
 
 export async function calculateAdminSalaryAdvice(
@@ -154,7 +199,9 @@ export async function calculateAdminSalaryAdvice(
     getAdminPayrollPayslipIdentity(env, auth, userId),
     aggregateCompletedShifts(env, auth.user.organizationId, userId, period.start, period.end),
   ]);
-  const yearStart = `${period.start.slice(0, 4)}-01-01`;
+  const payYear = period.payDate.slice(0, 4);
+  const hasLimits = SOCIAL_SECURITY_RULES[payYear] !== null;
+  const yearStart = hasLimits ? firstStartPaidWithin(period, payYear) : `${payYear}-01-01`;
   const yearToDateMetrics = await aggregateCompletedShifts(
     env,
     auth.user.organizationId,
@@ -162,6 +209,11 @@ export async function calculateAdminSalaryAdvice(
     yearStart,
     period.end,
   );
+  // The monthly limit is shared by every week paid in the same calendar month.
+  const monthStart = hasLimits ? firstStartPaidWithin(period, period.payDate.slice(0, 7)) : period.start;
+  const earlierInMonth = monthStart < period.start
+    ? await aggregateCompletedShifts(env, auth.user.organizationId, userId, monthStart, addDays(period.start, -1))
+    : { minutes: 0 };
 
   if (identity.hourlyRatePence === null) {
     throw new ApiError(409, "PAYROLL_PROFILE_INCOMPLETE", "Assign an hourly rate to this worker before calculating a Salary Advice.");
@@ -174,7 +226,9 @@ export async function calculateAdminSalaryAdvice(
 
   const grossPence = Math.max(0, Math.round(metrics.minutes * hourlyRatePence / 60));
   const yearToDateGrossPence = Math.max(0, Math.round(yearToDateMetrics.minutes * hourlyRatePence / 60));
-  const workerSocialSecurityPence = calculateMonthlyWorkerSocialSecurity(grossPence);
+  const earlierInMonthPence = Math.round(earlierInMonth.minutes * hourlyRatePence / 60);
+  const workerSocialSecurityPence = calculateWorkerSocialSecurity(payYear, period.type, grossPence, earlierInMonthPence);
+  const workerSocialSecurityRate = hasLimits && workerSocialSecurityPence === 0 ? 0 : 6;
   if (workerSocialSecurityPence > grossPence) {
     throw new ApiError(400, "INVALID_INPUT", "Worker Social Security cannot exceed gross pay for this Salary Advice.");
   }
@@ -185,7 +239,8 @@ export async function calculateAdminSalaryAdvice(
   }
   const yearToDateTaxPence = Math.max(0, Math.round(yearToDateGrossPence * itisRateBps / 10_000));
   const netPence = grossPence - deductionPence;
-  const warnings: SalaryAdviceWarningCode[] = [];
+  // Revenue Jersey: every ITIS rate expires at the end of the year.
+  const warnings: SalaryAdviceWarningCode[] = identity.savedAt.slice(0, 4) < payYear ? ["ITIS_RATE_SAVED_BEFORE_PAY_YEAR"] : [];
 
   await env.DB.prepare(
     `INSERT INTO workforce_audit_events
@@ -202,7 +257,8 @@ export async function calculateAdminSalaryAdvice(
       shiftCount: metrics.shifts,
       yearToDateShiftCount: yearToDateMetrics.shifts,
       calculationSource: "saved_profile_and_completed_shifts",
-      socialSecurityRate: 6,
+      socialSecurityRate: workerSocialSecurityRate,
+      rulesYear: Number(payYear),
       itisRateSource: "selected_employee_profile",
     }),
   ).run();
@@ -233,7 +289,7 @@ export async function calculateAdminSalaryAdvice(
     deductions: {
       itisRate: percentage(itisRateBps),
       incomeTax: money(incomeTaxPence),
-      workerSocialSecurityRate: 6,
+      workerSocialSecurityRate,
       workerSocialSecurity: money(workerSocialSecurityPence),
       workerSocialSecuritySource: "calculated_from_saved_hours",
       total: money(deductionPence),

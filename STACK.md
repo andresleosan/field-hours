@@ -39,7 +39,7 @@ SPA/PWA de gestión de personal y operaciones de obra construida con React/TypeS
 - Tecnología principal: Cloudflare Workers en TypeScript para autenticación, fichaje, proyectos, historial, nómina y auditoría.
 - Subsistema heredado: Supabase JS para módulos BuildTrack y sus flujos de datos/realtime.
 - Contratos: API HTTP bajo `/api`, sesiones seguras por cookie, CSRF para escrituras y autorización por rol/organización. El contrato activo de Salary Advice calcula una selección explícita trabajador+periodo y devuelve datos documentales; no crea payroll runs ni estados de aprobación.
-- Versionado anual: el motor activo solo admite fechas de 2026 y responde `RULES_NOT_AVAILABLE` para años sin reglas verificadas. Jersey 2027 se incorporará como un conjunto separado, preservando las reglas y pruebas 2026; no se habilitará desde la UI antes que el backend.
+- Versionado anual: el motor admite 2026 y 2027, elige las reglas por la fecha de pago y responde `RULES_NOT_AVAILABLE` para años sin reglas verificadas. Un año nuevo se añade sin modificar los anteriores y no se habilita desde la UI antes que el backend.
 - Por qué: documenta la arquitectura híbrida actualmente desplegada; no propone una migración de proveedor en esta fase.
 
 ## Base de datos

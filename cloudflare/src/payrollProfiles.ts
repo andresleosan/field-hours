@@ -36,6 +36,7 @@ export interface PayrollPayslipIdentity {
   itisRate: number | null;
   taxReference: string;
   socialReference: string;
+  savedAt: string;
 }
 
 interface ProfileRow {
@@ -388,5 +389,6 @@ export async function getAdminPayrollPayslipIdentity(
     itisRate: Number((row.itisRateBps / 100).toFixed(2)),
     taxReference,
     socialReference,
+    savedAt: row.savedAt,
   };
 }

@@ -33,6 +33,8 @@ export class SalaryAdvicePdfError extends Error {
 const WARNING_TEXT: Record<SalaryAdviceWarningCode, string> = {
   WEEKLY_SOCIAL_SECURITY_RECONCILIATION_REQUIRED:
     "Social Security is calculated automatically at the fixed 6% worker rate.",
+  ITIS_RATE_SAVED_BEFORE_PAY_YEAR:
+    "The ITIS rate was saved before the year of payment and ITIS rates expire on 31 December: check the employee's current notice.",
 };
 
 async function fetchFont(url: URL): Promise<Uint8Array> {

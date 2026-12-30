@@ -391,12 +391,12 @@ export async function installAdminApi(
         || (input?.userId !== "worker-1" && input?.userId !== "worker-2")
         || (periodType !== "weekly" && periodType !== "monthly")
         || typeof periodStart !== "string"
-        || !/^2026-\d{2}-\d{2}$/.test(periodStart)
+        || !/^202[67]-\d{2}-\d{2}$/.test(periodStart)
         || Number.isNaN(parsedStart.valueOf())
         || parsedStart.toISOString().slice(0, 10) !== periodStart
         || (!isWeeklyStart && !isMonthlyStart)
         || typeof payDate !== "string"
-        || !/^2026-\d{2}-\d{2}$/.test(payDate)
+        || !/^\d{4}-\d{2}-\d{2}$/.test(payDate)
         || Number.isNaN(parsedPayDate.valueOf())
         || parsedPayDate.toISOString().slice(0, 10) !== payDate
         || payDate < periodStart
@@ -406,8 +406,8 @@ export async function installAdminApi(
       const end = new Date(parsedStart);
       if (periodType === "weekly") end.setUTCDate(end.getUTCDate() + 6);
       else end.setUTCMonth(end.getUTCMonth() + 1, 0);
-      if (end.getUTCFullYear() !== 2026) {
-        return json(route, { error: "Salary Advice rules are configured for 2026 only.", code: "RULES_NOT_AVAILABLE" }, 409);
+      if (!/^202[67]/.test(payDate)) {
+        return json(route, { error: "Jersey payroll rules are configured for 2026 and 2027 only.", code: "RULES_NOT_AVAILABLE" }, 409);
       }
       if (options.salaryAdviceError) {
         return json(route, {
@@ -484,7 +484,7 @@ export async function installAdminApi(
           taxPaid: incomeTax,
           source: "calculated_from_saved_hours",
         },
-        warnings: [],
+        warnings: selectedProfile.savedAt.slice(0, 4) < payDate.slice(0, 4) ? ["ITIS_RATE_SAVED_BEFORE_PAY_YEAR"] : [],
       });
     }
 

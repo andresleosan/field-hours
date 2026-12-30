@@ -61,13 +61,13 @@ test("admin selects a Monday-to-Sunday week and downloads a Salary Advice PDF wi
   await expect(page.getByRole("button", { name: "Weekly", exact: true })).toHaveAttribute("aria-pressed", "true");
   const week = page.getByRole("combobox", { name: "Week (Monday to Sunday)" });
   const weekValues = await week.locator("option").evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
-  expect(weekValues).toHaveLength(53);
-  expect(weekValues.at(0)).toBe("2026-12-28");
+  expect(weekValues).toHaveLength(105);
+  expect(weekValues.at(0)).toBe("2027-12-27");
   expect(weekValues.at(-1)).toBe("2025-12-29");
   expect(weekValues.every((value) => new Date(`${value}T00:00:00Z`).getUTCDay() === 1)).toBe(true);
-  await expect(week.locator('option[value="2026-12-28"]')).toHaveAttribute("disabled", "");
+  await expect(week.locator('option[value="2027-12-27"]')).toHaveAttribute("disabled", "");
   await expect(week.locator('option[value="2025-12-29"]')).toHaveAttribute("disabled", "");
-  expect(await week.locator("option:not([disabled])").count()).toBe(51);
+  expect(await week.locator("option:not([disabled])").count()).toBe(103);
   await week.selectOption("2026-08-24");
   await expect(page.getByLabel("Pay date")).toHaveValue("2026-08-30");
   await expect(page.getByRole("spinbutton", { name: /Rate for this Salary Advice/ })).toHaveCount(0);
@@ -135,6 +135,38 @@ test("admin selects a Monday-to-Sunday week and downloads a Salary Advice PDF wi
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
+});
+
+test("the week that crosses the new year is paid with the 2027 rules and asks for the new ITIS rate", async ({ context, page }) => {
+  await page.clock.setFixedTime(new Date("2027-01-02T12:00:00Z"));
+  const api = await installAdminApi(context);
+  await openSalaryAdvice(page);
+
+  await expect(page.getByRole("combobox", { name: "Week (Monday to Sunday)" })).toHaveValue("2026-12-28");
+  await expect(page.getByLabel("Pay date")).toHaveValue("2027-01-03");
+  const limits = page.getByText(/6% of earnings, up to £6,312 a month.*£150 a week or £647 a month/);
+  await expect(limits).toBeVisible();
+  await page.getByLabel("Pay date").fill("2026-12-31");
+  await expect(limits).toHaveCount(0);
+  await page.getByLabel("Pay date").fill("2027-01-03");
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Calculate and download PDF" }).click();
+  const pdfText = await expectValidSalaryAdvicePdf(await downloadPromise, "salary-advice_EMP-001_2026-12-28_2027-01-03.pdf");
+  expect(pdfText).toContain("ITIS rates expire on 31 December");
+  await expect(page.getByText(/ITIS rate was saved before the year of payment/)).toBeVisible();
+  expect(api.calls.find((call) => call.path === "/api/admin/salary-advice")?.body).toEqual({
+    userId: "worker-1",
+    periodType: "weekly",
+    periodStart: "2026-12-28",
+    payDate: "2027-01-03",
+  });
+
+  await page.getByRole("button", { name: "Monthly", exact: true }).click();
+  const month = page.getByRole("combobox", { name: "Calendar month" });
+  await expect(month).toHaveValue("2027-01-01");
+  await expect(month.locator("option")).toHaveCount(24);
+  expectNoExternalRequests(api);
 });
 
 test("unsaved business identity blocks Salary Advice until the settings write succeeds", async ({ context, page }) => {

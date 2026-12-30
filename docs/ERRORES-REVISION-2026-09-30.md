@@ -30,7 +30,7 @@ Estado: ⬜ pendiente · 🔧 en curso · ✅ arreglado (commit) · ⏸️ neces
 | E15 | ⏸️ Sin cambios por decisión de Luis (2026-09-30) | `must_change_password` solo se exige en la pantalla, no en el servidor | `auth.ts` `getAuth` | Cuenta con contraseña temporal usa toda la API. **Decisión:** la pantalla deja «saltar» el cambio a propósito (solo afecta a cuentas creadas con `bootstrap-admin`/`seed`); ¿obligarlo? |
 | E16 | ⏸️ Sin cambios por decisión de Luis (2026-09-30) | Cambiar contraseña no pide la actual | `auth.ts` | Sesión robada = cuenta robada. **Decisión:** ¿pedir la actual? (cambia la pantalla) |
 | E17 | ⏸️ Sin cambios por decisión de Luis (2026-09-30) | Social Security 6 % sin tope de ingresos | `cloudflare/src/salaryAdvice.ts` | Posible sobre-deducción. **Decisión:** confirmar regla y tope de Jersey |
-| E18 | ⏸️ | Reglas de nómina fijas a 2026 | `salaryAdvice.ts` | Periodos que tocan 2027 se rechazan. **Decisión:** tasas 2027 |
+| E18 | ✅ (2026-12-30) | Reglas de nómina fijas a 2026 | `salaryAdvice.ts` | Periodos que tocan 2027 se rechazaban. Cargadas las reglas oficiales de 2027; ver `PAYROLL_CALCULATIONS.md` |
 
 ## 🟢 Pequeños
 

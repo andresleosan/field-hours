@@ -20,7 +20,7 @@ Centralizar en una experiencia móvil y auditable la jornada laboral y la operac
 - Múltiples turnos y descansos, sin solapamientos, con cálculo de tiempo neto.
 - Proyectos y obras seleccionables; creación simplificada de proyectos por trabajadores.
 - Reportes administrativos, filtros, exportación Excel y ajustes manuales auditados.
-- Perfil fiscal cifrado por trabajador, datos identificativos del negocio y reglas estimadas de Jersey 2026.
+- Perfil fiscal cifrado por trabajador, datos identificativos del negocio y reglas estimadas de Jersey 2026 y 2027.
 - Cálculo explícito de un trabajador y un periodo semanal (lunes a domingo) o mensual (mes calendario), seguido de descarga directa de Salary Advice.
 - Instalación de la PWA desde el panel de cualquier usuario, incluida la experiencia Android compatible.
 - Módulos BuildTrack para jobs, materiales, herramientas, facturas, reportes e invitaciones.
@@ -37,7 +37,7 @@ La Fase 9 quedó desplegada y verificada en producción el 31 de agosto de 2026.
 5. Ampliar el gate reproducible a varios tamaños móviles, idiomas y estados con datos densos antes de considerar terminada la fase.
 6. Mantener la nómina como estimación hasta validar formalmente las reglas estatutarias aplicables.
 
-La siguiente prioridad preventiva es preparar las reglas Jersey 2027 sin modificar ni extrapolar las reglas 2026. El año 2027 debe permanecer deshabilitado hasta verificar fuentes oficiales, versionar el conjunto de reglas y completar el gate descrito en `tasks.md`.
+Las reglas Jersey 2027 se cargaron el 30 de diciembre de 2026 desde las fuentes oficiales, sin modificar las de 2026. La siguiente renovación es 2028: ese año permanece deshabilitado hasta seguir los pasos de `docs/PAYROLL_CALCULATIONS.md`.
 
 ## Reglas de negocio y restricciones
 
@@ -51,9 +51,9 @@ La siguiente prioridad preventiva es preparar las reglas Jersey 2027 sin modific
 - Las migraciones de producción requieren rollback documentado, backup verificado y confirmación explícita.
 - No se usan cuentas, datos reales ni escrituras de producción para pruebas automatizadas.
 - Las comprobaciones operativas de producción deben ser de solo lectura; cualquier alerta debe deduplicarse y dejar evidencia accionable sin incluir datos personales.
-- Las reglas de nómina actuales corresponden a Jersey 2026 y deben presentarse como estimación cuando corresponda.
+- Las reglas de nómina actuales corresponden a Jersey 2026 y 2027, según la fecha de pago, y deben presentarse como estimación cuando corresponda.
 - Todo año sin un conjunto de reglas validado debe fallar cerrado con `RULES_NOT_AVAILABLE`; nunca se reutilizan automáticamente límites, tasas o redondeos del año anterior.
-- Habilitar Jersey 2027 requiere fuentes oficiales fechadas, reglas versionadas sin alterar la reproducibilidad de 2026, pruebas automatizadas y una autorización productiva separada.
+- Habilitar un año nuevo requiere fuentes oficiales fechadas, reglas versionadas sin alterar la reproducibilidad de los anteriores, pruebas automatizadas y autorización para producción.
 
 ## Fuera de alcance inmediato
 

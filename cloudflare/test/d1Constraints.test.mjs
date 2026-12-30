@@ -23,6 +23,8 @@ const auth = await load("src/auth.ts");
 const http = await load("src/http.ts");
 const requestHistory = await load("src/requestHistory.ts");
 const payrollProfiles = await load("src/payrollProfiles.ts");
+const payrollSettings = await load("src/payrollSettings.ts");
+const salaryAdvice = await load("src/salaryAdvice.ts");
 
 const persist = mkdtempSync(join(tmpdir(), "field-hours-d1-"));
 const proxy = await getPlatformProxy({ configPath: join(root, "wrangler.jsonc"), persist: { path: persist } });
@@ -44,12 +46,12 @@ const admin = { sessionHash: "s", csrfHash: "c", user: { ...user, id: "admin-1",
 const worker = { sessionHash: "s", csrfHash: "c", user: { ...user, id: "worker-1", email: "w@t.test", displayName: "Worker", role: "worker" } };
 
 let seq = 0;
-async function insertShift({ day, clockIn, clockOut, breakStart = null, breakEnd = null }) {
+async function insertShift({ day, clockIn, clockOut, breakStart = null, breakEnd = null, userId = "worker-1" }) {
   const id = `shift-${++seq}`;
   await env.DB.prepare(
     `INSERT INTO workforce_shifts (id, organization_id, user_id, state, clock_in_at, break_started_at, break_ended_at, clock_out_at, work_date)
-     VALUES (?1, 'org', 'worker-1', 'complete', ?2, ?3, ?4, ?5, ?6)`,
-  ).bind(id, `${day}T${clockIn}:00.000Z`, breakStart && `${day}T${breakStart}:00.000Z`, breakEnd && `${day}T${breakEnd}:00.000Z`, `${day}T${clockOut}:00.000Z`, day).run();
+     VALUES (?1, 'org', ?7, 'complete', ?2, ?3, ?4, ?5, ?6)`,
+  ).bind(id, `${day}T${clockIn}:00.000Z`, breakStart && `${day}T${breakStart}:00.000Z`, breakEnd && `${day}T${breakEnd}:00.000Z`, `${day}T${clockOut}:00.000Z`, day, userId).run();
   return id;
 }
 
@@ -278,4 +280,48 @@ test("E13: a shift left open for 24 hours closes itself at clock-in + 24h", asyn
   // 24h worked minus the 1h break still open at the cutoff.
   const [history] = await shifts.workerShiftHistory(env, who, new URLSearchParams());
   assert.equal(history.duration_minutes - history.break_minutes, 23 * 60);
+});
+
+test("E18: 2027 weekly pay keeps the month's running total and the year starts with the first payment", async () => {
+  const payEnv = { ...env, PAYROLL_ENCRYPTION_KEY: "11".repeat(32) };
+  const who = await addWorker("worker-2027");
+  await payrollProfiles.saveWorkerPayrollProfile(payEnv, who, { legalName: "Worker", address: "Jersey", employeeNumber: "W27", taxReference: "T", socialReference: "S", itisRate: 10 });
+  await payrollProfiles.saveAdminPayrollProfileCompensation(payEnv, admin, "worker-2027", { hourlyRate: 32.5, itisRate: 10 });
+  await payrollSettings.saveAdminPayrollSettings(payEnv, admin, { businessName: "Test", businessAddress: "Jersey" });
+  // gov.je example: five weeks of £1,300 paid in one month. January 2027 has five Sundays and its first week starts in December.
+  const monday = Date.UTC(2026, 11, 21);
+  for (let week = 0; week < 6; week += 1) {
+    for (let day = 0; day < 5; day += 1) {
+      await insertShift({ day: new Date(monday + (week * 7 + day) * 86_400_000).toISOString().slice(0, 10), clockIn: "08:00", clockOut: "16:00", userId: "worker-2027" });
+    }
+  }
+  const advice = (periodType, periodStart, payDate) => salaryAdvice.calculateAdminSalaryAdvice(payEnv, admin, { userId: "worker-2027", periodType, periodStart, payDate });
+
+  const first = await advice("weekly", "2026-12-28", "2027-01-03");
+  assert.equal(first.grossTaxablePay, 1_300);
+  assert.equal(first.deductions.workerSocialSecurity, 78);
+  assert.deepEqual(first.totalsToDate, { grossTaxablePay: 1_300, taxPaid: 130, source: "calculated_from_saved_hours" });
+
+  const fifth = await advice("weekly", "2027-01-25", "2027-01-31");
+  assert.equal(fifth.deductions.workerSocialSecurity, 66.72);
+  assert.equal(fifth.netPay, 1_300 - 130 - 66.72);
+  assert.equal(fifth.totalsToDate.grossTaxablePay, 6_500);
+
+  // The same week paid in 2026 keeps the 2026 rules and totals.
+  const paidIn2026 = await advice("weekly", "2026-12-21", "2026-12-27");
+  assert.equal(paidIn2026.deductions.workerSocialSecurity, 78);
+  assert.equal(paidIn2026.totalsToDate.grossTaxablePay, 1_300);
+});
+
+test("E18: earnings below the 2027 minimum pay no Social Security", async () => {
+  const payEnv = { ...env, PAYROLL_ENCRYPTION_KEY: "11".repeat(32) };
+  const who = await addWorker("worker-min");
+  await payrollProfiles.saveWorkerPayrollProfile(payEnv, who, { legalName: "Worker", address: "Jersey", employeeNumber: "W28", taxReference: "T", socialReference: "S", itisRate: 10 });
+  await payrollProfiles.saveAdminPayrollProfileCompensation(payEnv, admin, "worker-min", { hourlyRate: 14, itisRate: 10 });
+  await insertShift({ day: "2027-01-05", clockIn: "08:00", clockOut: "16:00", userId: "worker-min" });
+  const advice = await salaryAdvice.calculateAdminSalaryAdvice(payEnv, admin, { userId: "worker-min", periodType: "weekly", periodStart: "2027-01-04", payDate: "2027-01-10" });
+  assert.equal(advice.grossTaxablePay, 112);
+  assert.equal(advice.deductions.workerSocialSecurity, 0);
+  assert.equal(advice.deductions.workerSocialSecurityRate, 0);
+  assert.equal(advice.netPay, 100.8);
 });

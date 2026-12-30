@@ -31,7 +31,9 @@ export interface PayrollSettings {
 }
 
 export type SalaryAdvicePeriodType = "weekly" | "monthly";
-export type SalaryAdviceWarningCode = "WEEKLY_SOCIAL_SECURITY_RECONCILIATION_REQUIRED";
+export type SalaryAdviceWarningCode =
+  | "WEEKLY_SOCIAL_SECURITY_RECONCILIATION_REQUIRED"
+  | "ITIS_RATE_SAVED_BEFORE_PAY_YEAR";
 
 export interface SalaryAdvice {
   calculatedAt: string;
@@ -64,7 +66,7 @@ export interface SalaryAdvice {
   deductions: {
     itisRate: number;
     incomeTax: number;
-    workerSocialSecurityRate: 6;
+    workerSocialSecurityRate: number;
     workerSocialSecurity: number;
     workerSocialSecuritySource: "calculated_from_saved_hours";
     total: number;

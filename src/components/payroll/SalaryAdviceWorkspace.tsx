@@ -68,20 +68,24 @@ function endOfMonth(value: string): string {
   return isoDate(new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)));
 }
 
+// Weeks and months with Jersey rules configured in the API (salaryAdvice.ts).
+const FIRST_WEEK = "2026-01-05";
+const LAST_WEEK = "2027-12-20";
+const RULES_YEARS = ["2026", "2027"];
+
 function currentWeekStart(): string {
-  const today = jerseyTodayIso();
-  const date = today.startsWith("2026-") ? new Date(`${today}T00:00:00Z`) : new Date("2026-08-30T00:00:00Z");
+  const date = new Date(`${jerseyTodayIso()}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
   const start = isoDate(date);
-  if (start < "2026-01-05") return "2026-01-05";
-  if (start > "2026-12-21") return "2026-12-21";
+  if (start < FIRST_WEEK) return FIRST_WEEK;
+  if (start > LAST_WEEK) return LAST_WEEK;
   return start;
 }
 
 function currentMonthStart(): string {
-  const today = jerseyTodayIso();
-  const date = today.startsWith("2026-") ? new Date(`${today}T00:00:00Z`) : new Date("2026-08-01T00:00:00Z");
-  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-01`;
+  const start = `${jerseyTodayIso().slice(0, 7)}-01`;
+  const months = monthOptions();
+  return months.includes(start) ? start : months[0];
 }
 
 function periodEnd(type: SalaryAdvicePeriodType, start: string): string {
@@ -90,8 +94,8 @@ function periodEnd(type: SalaryAdvicePeriodType, start: string): string {
 
 function weekOptions(): string[] {
   const values: string[] = [];
-  let cursor = "2025-12-29";
-  while (cursor <= "2026-12-28") {
+  let cursor = addDays(FIRST_WEEK, -7);
+  while (cursor <= addDays(LAST_WEEK, 7)) {
     values.push(cursor);
     cursor = addDays(cursor, 7);
   }
@@ -99,11 +103,13 @@ function weekOptions(): string[] {
 }
 
 function weekUsesConfiguredRules(start: string): boolean {
-  return start >= "2026-01-05" && start <= "2026-12-21";
+  return start >= FIRST_WEEK && start <= LAST_WEEK;
 }
 
 function monthOptions(): string[] {
-  return Array.from({ length: 12 }, (_, index) => `2026-${String(index + 1).padStart(2, "0")}-01`).reverse();
+  return RULES_YEARS.flatMap((year) =>
+    Array.from({ length: 12 }, (_, index) => `${year}-${String(index + 1).padStart(2, "0")}-01`)
+  ).reverse();
 }
 
 function money(value: number): string {
@@ -636,6 +642,7 @@ function SalaryAdviceCalculator({
           </div>
           <div className="rounded-2xl border border-border bg-muted/25 p-4 text-sm md:col-span-2 xl:col-span-3">
             <p className="font-semibold">{t("socialSecurityStandard")}</p>
+            {payDate >= "2027" && <p className="mt-1 text-muted-foreground">{t("socialSecurityLimits2027")}</p>}
           </div>
           <div className="flex items-end md:col-span-2 xl:col-span-3">
             <button type="button" onClick={() => void calculate(false)} disabled={!settingsReady || busy} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-brand bg-background px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-brand/10 disabled:opacity-60">
@@ -726,6 +733,8 @@ function salaryAdviceWarningText(
   switch (warning) {
     case "WEEKLY_SOCIAL_SECURITY_RECONCILIATION_REQUIRED":
       return t("weeklySocialSecurityWarning");
+    case "ITIS_RATE_SAVED_BEFORE_PAY_YEAR":
+      return t("itisRateExpiredWarning");
   }
 }
 
