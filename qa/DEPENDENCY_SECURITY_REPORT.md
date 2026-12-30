@@ -58,6 +58,7 @@ octubre, y eso dejaba en rojo el último paso de `Verify`.
 | `react-router-dom` | 7.18.2 | 7.18.7 | Seis avisos de `react-router`. A esta app, que usa el modo declarativo, solo le toca el de rutas largas ([GHSA-x8j4-g9rr-8j87](https://github.com/advisories/GHSA-x8j4-g9rr-8j87)). |
 | `ws` | 8.21.0 y 8.21.3 | 8.23.2, por `overrides` | Consumo de memoria sin límite ([GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr)). Llega por Wrangler y por Supabase; Wrangler sigue en 4.127.1. |
 | `postcss-selector-parser` | 6.1.5 | 6.1.6, por `overrides` | Consumo de CPU al leer selectores. Solo se usa al compilar. |
+| `js-yaml` | 4.3.2 | 4.3.3, por `overrides` | Consumo de CPU y memoria al leer YAML ([GHSA-2xrw-5p2q-h55j](https://github.com/advisories/GHSA-2xrw-5p2q-h55j)). El aviso salió esa misma tarde, con la actualización ya hecha. Solo lo usa ESLint. |
 | `typescript-eslint` y `semver` | 8.38.0 y 7.8.5 | 8.76.0 y 7.8.6 | Consumo de CPU en `minimatch` y `semver`. Solo se usan en el lint. |
 
 - Solo entraron versiones con más de dos semanas publicadas y ninguna ejecuta scripts al instalarse, así que
