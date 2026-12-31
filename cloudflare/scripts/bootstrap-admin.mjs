@@ -74,7 +74,7 @@ try {
       "Field Hours administrator",
       `Email: ${email}`,
       `Temporary password: ${password}`,
-      "URL: https://field-hours.vercel.app/",
+      "URL: https://field-hours.pages.dev/",
       "The app will require a new password after the first sign-in.",
       "",
     ].join("\n"),

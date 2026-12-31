@@ -4,9 +4,9 @@
 
 `.github/workflows/production-health.yml` se ejecuta después de cada `Verify` exitoso en `main`, a los minutos 17 y 47 de cada hora y mediante ejecución manual. No usa una sesión ni ejecuta escrituras autenticadas; valida:
 
-- frontend Vercel HTTP 200 con CSP, HSTS y `nosniff`;
+- web de Cloudflare Pages HTTP 200 con CSP, HSTS y `nosniff`;
 - manifiesto, service worker e iconos Android de la PWA;
-- `/api/health` por Vercel y directamente en el Worker, con el contrato JSON esperado;
+- `/api/health` por la web y directamente en el Worker, con el contrato JSON esperado;
 - ruta de trabajador directa y `POST /api/admin/salary-advice` por proxy sin sesión, ambas HTTP 401;
 - la ruta retirada `/api/admin/payroll-runs` por proxy, que debe permanecer en HTTP 404.
 

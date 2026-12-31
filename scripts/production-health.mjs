@@ -1,6 +1,6 @@
 import { pathToFileURL } from "node:url";
 
-const DEFAULT_APP_ORIGIN = "https://field-hours.vercel.app";
+const DEFAULT_APP_ORIGIN = "https://field-hours.pages.dev";
 const DEFAULT_WORKER_ORIGIN = "https://field-hours-api.andres-san1404.workers.dev";
 
 function delay(milliseconds) {

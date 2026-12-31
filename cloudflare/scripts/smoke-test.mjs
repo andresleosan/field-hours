@@ -30,7 +30,7 @@ function absorbCookies(response, jar) {
 
 async function api(path, { method = "GET", body, jar, csrf = false } = {}) {
   const headers = new Headers();
-  if (method !== "GET") headers.set("Origin", "https://field-hours.vercel.app");
+  if (method !== "GET") headers.set("Origin", "https://field-hours.pages.dev");
   if (body !== undefined) headers.set("Content-Type", "application/json");
   if (jar?.size) {
     headers.set("Cookie", [...jar].map(([key, value]) => `${key}=${value}`).join("; "));

@@ -13,7 +13,7 @@ La aplicación principal (`/`, `/join`, `/clock`) mantiene la sesión HttpOnly d
 
 1. Crear un OAuth Client ID de tipo **Web application**.
 2. Añadir como redirect URI exacta:
-   `https://field-hours.vercel.app/api/auth/google/callback`
+   `https://field-hours.pages.dev/api/auth/google/callback`
 3. En Cloudflare Workers configurar:
 
 ```text

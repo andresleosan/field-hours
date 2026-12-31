@@ -62,13 +62,14 @@ This project is built with:
 
 ## How can I deploy this project?
 
-Production is hosted on Vercel and the API on Cloudflare Workers. Do not use Lovable's Share/Publish
-flow for this repository. Run the complete verification gate first, then follow the controlled Vercel
-and Wrangler runbooks in [`docs/CI.md`](docs/CI.md) and the applicable release document. Production
-migrations and deployments require explicit operator approval.
+Production is hosted on Cloudflare: the web on Pages (`https://field-hours.pages.dev`, published by
+every push to `main`) and the API on Workers (by hand, with Wrangler). Do not use Lovable's
+Share/Publish flow for this repository. Run the complete verification gate first, then follow
+[`docs/CI.md`](docs/CI.md) and the applicable release document. Production migrations and deployments
+require explicit operator approval.
 
 ## Can I connect a custom domain to my Lovable project?
 
-Manage domains in the linked Vercel project. The current production alias is
-`https://field-hours.vercel.app`; changing aliases is an operational production change and must follow
-the same approval and rollback rules.
+Manage domains in the `field-hours` project of Cloudflare Pages. The production address is
+`https://field-hours.pages.dev`. A new address must also be allowed in `ALLOWED_ORIGINS`
+(`cloudflare/wrangler.jsonc`) and registered in Google ([`docs/GOOGLE_AUTH.md`](docs/GOOGLE_AUTH.md)).

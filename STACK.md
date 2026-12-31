@@ -2,7 +2,7 @@
 
 ## Resumen
 
-SPA/PWA de gestión de personal y operaciones de obra construida con React/TypeScript, con Cloudflare Workers + D1 para fichaje/nómina y Supabase para los módulos BuildTrack; frontend publicado en Vercel.
+SPA/PWA de gestión de personal y operaciones de obra construida con React/TypeScript, con Cloudflare Workers + D1 para fichaje/nómina y Supabase para los módulos BuildTrack; frontend publicado en Cloudflare Pages.
 
 ## Nivel del proyecto
 
@@ -52,10 +52,10 @@ SPA/PWA de gestión de personal y operaciones de obra construida con React/TypeS
 
 ## Hosting / Despliegue
 
-- Frontend: Vercel.
+- Frontend: Cloudflare Pages, proyecto `field-hours` (`https://field-hours.pages.dev`) desde el 31 de diciembre de 2026; antes, Vercel. `public/_worker.js` pone las cabeceras y pasa `/api` al Worker por el binding `API`.
 - API: Cloudflare Workers.
 - Datos: Cloudflare D1 y Supabase.
-- CI/CD: `.github/workflows/ci.yml` ejecuta `npm run verify` en push/PR; Vercel está asociado al repositorio y también admite el corte manual controlado con CLI fijado, candidato protegido y promoción posterior. El Worker se opera con Wrangler 4.127.1.
+- CI/CD: `.github/workflows/ci.yml` ejecuta `npm run verify` en push/PR; Cloudflare Pages está asociado al repositorio y publica solo cada push a `main` (`npm run build` → `dist`), sin direcciones de prueba por rama. El Worker se opera con Wrangler 4.127.1.
 - Monitoreo operativo: GitHub Actions ejecuta comprobaciones sin sesión sobre frontend, PWA, health directo/proxy, Salary Advice protegido, ruta de review retirada y cabeceras de seguridad; una única incidencia deduplicada se abre durante una falla y se cierra al recuperarse.
 - Recuperación D1: un ensayo automatizado aplicará migraciones y datos sintéticos a una D1 local, exportará el SQL, lo importará en otra D1 local aislada y comparará esquema, conteos e integridad referencial. Producción no es destino de la prueba; Time Travel solo se consulta para confirmar un bookmark vigente.
 - Gate: no desplegar ni migrar para “probar”; primero seguridad, E2E limpio, backup/rollback y confirmación del operador.
@@ -74,8 +74,7 @@ SPA/PWA de gestión de personal y operaciones de obra construida con React/TypeS
 ## Integraciones externas
 
 - Google OAuth: identidad externa con sesión propia HttpOnly del Worker, aprobación administrativa para accesos/migraciones, secretos en Cloudflare y fallback local por correo/contraseña. Staging y producción verificadas; no se persisten tokens Google.
-- Cloudflare Workers y D1.
-- Vercel.
+- Cloudflare Workers, D1 y Pages.
 - Supabase Auth/Database/Storage/Realtime.
 - Firebase no forma parte del stack activo. Un `.firebaserc` local no vinculado a la aplicación queda ignorado y no se versiona.
 - OpenStreetMap mediante enlaces/recursos permitidos por CSP.
@@ -84,7 +83,7 @@ SPA/PWA de gestión de personal y operaciones de obra construida con React/TypeS
 
 ## Costo
 
-- Servicios con posible facturación: Vercel, Cloudflare y Supabase; el plan y gasto mensual reales no están documentados en el repositorio.
+- Servicios con posible facturación: Cloudflare y Supabase; el plan y gasto mensual reales no están documentados en el repositorio.
 - APIs de pago nuevas: ninguna.
 - Límites/alertas de facturación: no verificables desde el repositorio; no se autoriza gasto nuevo en esta fase.
 
@@ -92,8 +91,8 @@ SPA/PWA de gestión de personal y operaciones de obra construida con React/TypeS
 
 - `.gitignore`: sí; excluye `.env*`, credenciales, claves, backups y estado local de Wrangler, conservando ejemplos.
 - `.env.example`: existe y documenta la conexión pública de Supabase; no debe contener secretos privilegiados.
-- Producción: variables de entorno de Vercel, secretos de Cloudflare Worker y configuración segura de Supabase.
-- BuildTrack en producción: la dirección y la clave pública de su base están en `src/integrations/supabase/client.ts` y solo las usan las compilaciones de producción. Vercel tiene `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` definidas pero vacías; si algún día se rellenan, mandan sobre las del código. Desarrollo y pruebas usan siempre su propia dirección.
+- Producción: secretos de Cloudflare Worker y configuración segura de Supabase; la compilación de Pages no lleva variables.
+- BuildTrack en producción: la dirección y la clave pública de su base están en `src/integrations/supabase/client.ts` y solo las usan las compilaciones de producción. Si la compilación define `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` con contenido, mandan sobre las del código. Desarrollo y pruebas usan siempre su propia dirección.
 - O.14 cerrada en producción el 29 de agosto de 2026: `PASSWORD_PEPPER_CURRENT` permanece obligatorio para hashes `v2$` y `PASSWORD_PEPPER_LEGACY` fue retirado después de confirmar `legacy_admins = 0` y `legacy_without_google = 0`, sin leer valores ni modificar D1. El cambio desplegó el Worker `1f34fd8f-8449-4a0e-aa25-8da6e7c480e6`, seguido de monitor 5/5 y login sintético HTTP 401; rollback compatible `e4fb038c-ca09-409b-8158-d3b1a569f2e4`. Protocolo y evidencia: `docs/adr/ADR-001-password-pepper-versioning.md` y `docs/RELEASE-2026-08-28-password-pepper.md`.
 - Datos sensibles de nómina: AES-256-GCM con clave del Worker; revelado administrativo protegido y auditado.
 
