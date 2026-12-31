@@ -5,6 +5,7 @@ const localeCopy: Record<MockLanguage, {
   adminProjects: string;
   adminProjectsHeading: string;
   adminSalaryHeading: string;
+  clockIn: string;
   history: string;
   more: string;
   pay: string;
@@ -15,6 +16,7 @@ const localeCopy: Record<MockLanguage, {
     adminProjects: "Projects & Sites",
     adminProjectsHeading: "Manage Construction Projects",
     adminSalaryHeading: "Calculate and download Salary Advice",
+    clockIn: "Clock in",
     history: "History & Reports",
     more: "More",
     pay: "Hours overview",
@@ -25,6 +27,7 @@ const localeCopy: Record<MockLanguage, {
     adminProjects: "Proyectos y Obras",
     adminProjectsHeading: "Gestión de Proyectos y Obras",
     adminSalaryHeading: "Calcular y descargar Salary Advice",
+    clockIn: "Marcar Entrada",
     history: "Historial y Reportes",
     more: "Más",
     pay: "Resumen de horas",
@@ -35,6 +38,7 @@ const localeCopy: Record<MockLanguage, {
     adminProjects: "Projetos e Obras",
     adminProjectsHeading: "Gestão de Obras e Projetos",
     adminSalaryHeading: "Calcular e baixar Salary Advice",
+    clockIn: "Bater Entrada",
     history: "Histórico e Relatórios",
     more: "Mais",
     pay: "Resumo de horas",
@@ -112,24 +116,28 @@ test.describe("mobile task hierarchy", () => {
   });
 });
 
-test("worker clock action stays fully above the bottom navigation at 320x568", async ({ context, page }) => {
-  await page.setViewportSize({ width: 320, height: 568 });
-  await installWorkerApi(context, { denseData: true });
-  await page.goto("/clock?section=today");
+for (const language of ["es", "en", "pt"] as const) {
+  test(`worker clock action stays fully above the bottom navigation at 320x568 in ${language.toUpperCase()}`, async ({ context, page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    // A short date must leave the greeting the same room as a long one.
+    await page.clock.setFixedTime(new Date("2027-01-01T09:00:00Z"));
+    await installWorkerApi(context, { denseData: true, language });
+    await page.goto("/clock?section=today");
 
-  const clockIn = page.getByRole("button", { name: "Clock in", exact: true });
-  const projectSelector = page.getByRole("combobox", { name: "Assigned Project / Job Site" });
-  const bottomNavigation = page.getByRole("navigation", { name: "Sections" }).filter({ visible: true });
-  await expect(clockIn).toBeInViewport({ ratio: 1 });
-  await expectMinimumTarget(clockIn);
-  const [clockBox, projectBox, navigationBox] = await Promise.all([clockIn.boundingBox(), projectSelector.boundingBox(), bottomNavigation.boundingBox()]);
-  expect(clockBox).not.toBeNull();
-  expect(projectBox).not.toBeNull();
-  expect(navigationBox).not.toBeNull();
-  expect(projectBox!.y + projectBox!.height).toBeLessThanOrEqual(clockBox!.y - 4);
-  expect(clockBox!.y + clockBox!.height).toBeLessThanOrEqual(navigationBox!.y + 1);
-  await expectNoHorizontalClipping(page);
-});
+    const clockIn = page.getByRole("button", { name: localeCopy[language].clockIn, exact: true });
+    const projectSelector = page.getByRole("combobox");
+    const bottomNavigation = page.getByRole("navigation").filter({ visible: true });
+    await expect(clockIn).toBeInViewport({ ratio: 1 });
+    await expectMinimumTarget(clockIn);
+    const [clockBox, projectBox, navigationBox] = await Promise.all([clockIn.boundingBox(), projectSelector.boundingBox(), bottomNavigation.boundingBox()]);
+    expect(clockBox).not.toBeNull();
+    expect(projectBox).not.toBeNull();
+    expect(navigationBox).not.toBeNull();
+    expect(projectBox!.y + projectBox!.height).toBeLessThanOrEqual(clockBox!.y - 4);
+    expect(clockBox!.y + clockBox!.height).toBeLessThanOrEqual(navigationBox!.y + 1);
+    await expectNoHorizontalClipping(page);
+  });
+}
 
 test("worker section URL supports back, forward and reload", async ({ context, page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

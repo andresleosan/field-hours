@@ -1195,7 +1195,7 @@ function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => v
               <p className="label-eyebrow">{new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}</p>
               <h1 className="mt-1 text-2xl font-semibold">{t("hiUser")}, {user.displayName.split(" ")[0]}</h1>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-col items-end gap-1 min-[380px]:flex-row min-[380px]:items-center min-[380px]:gap-2">
               {online ? (
                 <span className="flex items-center gap-1 rounded-full bg-success/15 px-2.5 py-0.5 text-[11px] font-semibold text-success">
                   <Wifi className="h-3 w-3" /> {t("online")}
