@@ -1,5 +1,6 @@
 import { useState, useEffect, Suspense, lazy } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import type { AuthError, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,10 +8,9 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, HardHat, QrCode, AlertTriangle, Camera, Check, Users } from "lucide-react";
+import { Loader2, HardHat, QrCode, AlertTriangle, Camera, Check } from "lucide-react";
 import { z } from "zod";
 import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 // html5-qrcode is ~300 kB and only needed once the camera is actually opened.
 const QRScannerDialog = lazy(() =>
@@ -57,8 +57,6 @@ const Auth = () => {
   const [codeError, setCodeError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState(invitationCodeFromUrl ? "signup" : "signin");
   const [showQRScanner, setShowQRScanner] = useState(false);
-  const [signupMode, setSignupMode] = useState<"direct" | "invite">(invitationCodeFromUrl ? "invite" : "direct");
-  const [directRole, setDirectRole] = useState<"manager" | "builder">("manager");
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -79,11 +77,11 @@ const Auth = () => {
     }
   }, [invitationCodeFromUrl]);
 
-  const validateInvitationCode = async (code: string) => {
+  const validateInvitationCode = async (code: string): Promise<InvitationData | null> => {
     if (!code.trim()) {
       setInvitationData(null);
       setCodeError(null);
-      return;
+      return null;
     }
 
     setIsValidatingCode(true);
@@ -101,13 +99,15 @@ const Auth = () => {
       if (result?.valid) {
         setInvitationData(result);
         setCodeError(null);
-      } else {
-        setInvitationData(null);
-        setCodeError(result?.error_message || "Invalid invitation code");
+        return result;
       }
+      setInvitationData(null);
+      setCodeError(result?.error_message || "Invalid invitation code");
+      return null;
     } catch (error: any) {
       setInvitationData(null);
       setCodeError("Failed to validate invitation code");
+      return null;
     } finally {
       setIsValidatingCode(false);
     }
@@ -116,19 +116,6 @@ const Auth = () => {
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    const roleToAssign: "manager" | "builder" = signupMode === "invite" 
-      ? (invitationData?.role || "builder") 
-      : directRole;
-
-    if (signupMode === "invite" && !invitationData?.valid) {
-      toast({
-        title: "Invalid Invitation",
-        description: "Please enter a valid invitation code or switch to direct registration.",
-        variant: "destructive",
-      });
-      return;
-    }
-
     // Validate input with Zod
     const validationResult = signUpSchema.safeParse({ email, password, fullName, phone });
     if (!validationResult.success) {
@@ -145,7 +132,18 @@ const Auth = () => {
 
     setIsLoading(true);
     try {
-      const { data: authData, error: signUpError } = await supabase.auth.signUp({
+      // The code lasts five minutes and works once: checked again here, so nobody ends up with an account and no role.
+      const invitation = await validateInvitationCode(invitationCode);
+      if (!invitation) {
+        toast({
+          title: "Invalid invitation",
+          description: "Accounts are created with an invitation. Ask your manager for a new code.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      let account: { data: { user: User | null }; error: AuthError | null } = await supabase.auth.signUp({
         email: validatedData.email,
         password: validatedData.password,
         options: {
@@ -156,32 +154,29 @@ const Auth = () => {
           emailRedirectTo: `${window.location.origin}/dashboard`,
         },
       });
+      // An account left without a role (the connection dropped half way) is finished with a new invitation.
+      if (account.error?.code === "user_already_exists") {
+        account = await supabase.auth.signInWithPassword({ email: validatedData.email, password: validatedData.password });
+        if (account.error) throw new Error("This email already has an account. Enter that account's password.");
+      }
+      if (account.error) throw account.error;
 
-      if (signUpError) throw signUpError;
+      if (account.data.user) {
+        const { data: accepted, error: invitationError } = await supabase.rpc("use_invitation", {
+          invitation_id: invitation.invitation_id,
+          user_id: account.data.user.id,
+        });
+        if (invitationError) throw invitationError;
+        if (!accepted) throw new Error("This invitation has just been used. Ask your manager for a new one.");
 
-      if (authData.user) {
-        // Add role to user_roles table
         const { error: roleError } = await supabase
           .from("user_roles")
-          .upsert({ user_id: authData.user.id, role: roleToAssign });
-
-        if (roleError) console.warn("Role assignment note:", roleError.message);
-
-        // Mark invitation as used if it was an invite
-        if (signupMode === "invite" && invitationData?.invitation_id) {
-          try {
-            await supabase.rpc("use_invitation", {
-              invitation_id: invitationData.invitation_id,
-              user_id: authData.user.id,
-            });
-          } catch {
-            // non-fatal
-          }
-        }
+          .insert({ user_id: account.data.user.id, role: invitation.role });
+        if (roleError) throw roleError;
 
         toast({
           title: "Account created!",
-          description: `Welcome to BuildTrack Pro as a ${roleToAssign}`,
+          description: `Welcome to BuildTrack Pro as a ${invitation.role}`,
         });
         navigate("/dashboard");
       }
@@ -253,6 +248,15 @@ const Auth = () => {
           <CardDescription>Construction project management</CardDescription>
         </CardHeader>
         <CardContent>
+          {searchParams.get("access") === "none" && (
+            <div role="alert" className="mb-4 flex items-start gap-2 rounded-lg border border-border bg-muted/40 p-3 text-sm">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              <p>
+                This account has no access yet. Ask your manager for an invitation and enter the code in Sign Up, with the
+                same email and password.
+              </p>
+            </div>
+          )}
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="signin">Sign In</TabsTrigger>
@@ -304,109 +308,62 @@ const Auth = () => {
             
             <TabsContent value="signup">
               <form onSubmit={handleSignUp} className="space-y-4">
-                {/* Mode Selector */}
-                <div className="flex gap-2 rounded-lg border border-border bg-muted/40 p-1">
-                  <button
-                    type="button"
-                    onClick={() => setSignupMode("direct")}
-                    className={`flex-1 rounded-md py-1.5 text-xs font-semibold transition ${
-                      signupMode === "direct" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    Direct Sign Up
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSignupMode("invite")}
-                    className={`flex-1 rounded-md py-1.5 text-xs font-semibold transition ${
-                      signupMode === "invite" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    Have QR / Code
-                  </button>
-                </div>
-
-                {signupMode === "direct" ? (
-                  <div className="space-y-2">
-                    <Label htmlFor="signup-role">Role</Label>
-                    <Select value={directRole} onValueChange={(val: "manager" | "builder") => setDirectRole(val)}>
-                      <SelectTrigger id="signup-role" className="w-full">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="manager">
-                          <div className="flex items-center gap-2">
-                            <Users className="h-4 w-4" />
-                            Manager (Admin / Project Manager)
-                          </div>
-                        </SelectItem>
-                        <SelectItem value="builder">
-                          <div className="flex items-center gap-2">
-                            <HardHat className="h-4 w-4" />
-                            Builder (On-site Worker)
-                          </div>
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
+                <div className="space-y-2">
+                  <Label htmlFor="signup-invitation-code" className="flex items-center gap-2">
+                    <QrCode className="h-4 w-4" />
+                    Invitation Code
+                  </Label>
+                  <div className="relative">
+                    <Input
+                      id="signup-invitation-code"
+                      type="text"
+                      placeholder="Enter code or scan QR"
+                      value={invitationCode}
+                      onChange={(e) => {
+                        setInvitationCode(e.target.value.toUpperCase());
+                        if (e.target.value.length >= 12) {
+                          validateInvitationCode(e.target.value);
+                        } else {
+                          setInvitationData(null);
+                          setCodeError(null);
+                        }
+                      }}
+                      onBlur={() => validateInvitationCode(invitationCode)}
+                      disabled={isLoading}
+                      maxLength={12}
+                      className="font-mono tracking-wider uppercase"
+                    />
+                    {isValidatingCode && (
+                      <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />
+                    )}
                   </div>
-                ) : (
-                  <div className="space-y-2">
-                    <Label htmlFor="signup-invitation-code" className="flex items-center gap-2">
-                      <QrCode className="h-4 w-4" />
-                      Invitation Code
-                    </Label>
-                    <div className="relative">
-                      <Input
-                        id="signup-invitation-code"
-                        type="text"
-                        placeholder="Enter code or scan QR"
-                        value={invitationCode}
-                        onChange={(e) => {
-                          setInvitationCode(e.target.value.toUpperCase());
-                          if (e.target.value.length >= 12) {
-                            validateInvitationCode(e.target.value);
-                          } else {
-                            setInvitationData(null);
-                            setCodeError(null);
-                          }
-                        }}
-                        onBlur={() => validateInvitationCode(invitationCode)}
-                        disabled={isLoading}
-                        maxLength={12}
-                        className="font-mono tracking-wider uppercase"
-                      />
-                      {isValidatingCode && (
-                        <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />
-                      )}
+                  
+                  {invitationData?.valid && (
+                    <Badge variant="success">
+                      <Check className="h-3 w-3" strokeWidth={2.25} />
+                      Valid invitation for {invitationData.role}
+                    </Badge>
+                  )}
+                  {codeError && (
+                    <div className="flex items-center gap-2 text-sm text-destructive">
+                      <AlertTriangle className="h-4 w-4" />
+                      {codeError}
                     </div>
-                    
-                    {invitationData?.valid && (
-                      <Badge variant="success">
-                        <Check className="h-3 w-3" strokeWidth={2.25} />
-                        Valid invitation for {invitationData.role}
-                      </Badge>
-                    )}
-                    {codeError && (
-                      <div className="flex items-center gap-2 text-sm text-destructive">
-                        <AlertTriangle className="h-4 w-4" />
-                        {codeError}
-                      </div>
-                    )}
+                  )}
 
-                    {!invitationData?.valid && !isValidatingCode && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => setShowQRScanner(true)}
-                        className="mt-2 w-full flex items-center justify-center gap-2"
-                        size="sm"
-                      >
-                        <Camera className="h-4 w-4" />
-                        Scan QR Code with Camera
-                      </Button>
-                    )}
-                  </div>
-                )}
+                  {!invitationData?.valid && !isValidatingCode && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setShowQRScanner(true)}
+                      className="mt-2 w-full flex items-center justify-center gap-2"
+                      size="sm"
+                    >
+                      <Camera className="h-4 w-4" />
+                      Scan QR Code with Camera
+                    </Button>
+                  )}
+                </div>
 
                 {/* Form fields */}
                 <div className="space-y-2">
@@ -459,12 +416,12 @@ const Auth = () => {
                     maxLength={72}
                   />
                   <p className="text-[11px] text-muted-foreground">
-                    Min 8 characters with uppercase, lowercase, and a number (e.g. Test1234!)
+                    Min 8 characters with uppercase, lowercase, and a number
                   </p>
                 </div>
                 <Button type="submit" className="w-full" disabled={isLoading} variant="brand">
                   {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Create Account {signupMode === "direct" ? `as ${directRole === "manager" ? "Manager" : "Builder"}` : ""}
+                  Create Account
                 </Button>
               </form>
 

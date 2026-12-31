@@ -50,6 +50,16 @@ Estado: ⬜ pendiente · 🔧 en curso · ✅ arreglado (commit) · ⏸️ neces
 |---|---|---|---|
 | E26 | ⬜ | Test e2e ya roto antes de esta revisión (también falla en `066a306`): en 320×568 el selector de proyecto queda ~13 px por debajo de lo permitido sobre el botón de fichar | `e2e/mobile-workforce.spec.ts:132` |
 
+## BuildTrack (revisión 2026-12-30)
+
+| # | Estado | Problema | Dónde | Síntoma |
+|---|---|---|---|---|
+| E27 | ✅ (2026-12-30) | La web publicada no llevaba la dirección de la base de BuildTrack: Vercel tiene las dos variables, pero vacías, y desde `4725852` (28-oct) el código ya no tenía un valor de respaldo | `src/integrations/supabase/client.ts` | `/auth`, `/dashboard`, `/managers`, `/builders`, `/project/…`, `/statements`, `/storage` e `/invite` en blanco desde el 29-oct, con todas las comprobaciones en verde |
+| E28 | ✅ en la web (2026-12-30) | El registro dejaba elegir «Manager» sin invitación | `src/pages/Auth.tsx` | Cualquiera podía verse como encargado. La regla de la base que lo permite (`Users can insert own role during signup`) se cierra en la base nueva |
+| E29 | ✅ (2026-12-30) | Una cuenta sin rol, o un fallo de conexión al leerlo, saltaba sin fin entre `/auth` y `/dashboard` (18 consultas por segundo) | `src/hooks/useRequireRole.ts` | Rueda girando para siempre |
+
+`e2e/buildtrack.spec.ts` compila la web en las mismas condiciones que Vercel (las dos variables vacías) y abre cada página de BuildTrack: es lo que faltaba para que E27 no pasara inadvertido.
+
 ## Verificación final (2026-09-30)
 
 - `npm run test:worker`: 58/58 (tras E13) ✅ (incluye `cloudflare/test/d1Constraints.test.mjs` contra D1 local real)

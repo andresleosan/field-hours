@@ -93,6 +93,7 @@ SPA/PWA de gestión de personal y operaciones de obra construida con React/TypeS
 - `.gitignore`: sí; excluye `.env*`, credenciales, claves, backups y estado local de Wrangler, conservando ejemplos.
 - `.env.example`: existe y documenta la conexión pública de Supabase; no debe contener secretos privilegiados.
 - Producción: variables de entorno de Vercel, secretos de Cloudflare Worker y configuración segura de Supabase.
+- BuildTrack en producción: la dirección y la clave pública de su base están en `src/integrations/supabase/client.ts` y solo las usan las compilaciones de producción. Vercel tiene `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` definidas pero vacías; si algún día se rellenan, mandan sobre las del código. Desarrollo y pruebas usan siempre su propia dirección.
 - O.14 cerrada en producción el 29 de agosto de 2026: `PASSWORD_PEPPER_CURRENT` permanece obligatorio para hashes `v2$` y `PASSWORD_PEPPER_LEGACY` fue retirado después de confirmar `legacy_admins = 0` y `legacy_without_google = 0`, sin leer valores ni modificar D1. El cambio desplegó el Worker `1f34fd8f-8449-4a0e-aa25-8da6e7c480e6`, seguido de monitor 5/5 y login sintético HTTP 401; rollback compatible `e4fb038c-ca09-409b-8158-d3b1a569f2e4`. Protocolo y evidencia: `docs/adr/ADR-001-password-pepper-versioning.md` y `docs/RELEASE-2026-08-28-password-pepper.md`.
 - Datos sensibles de nómina: AES-256-GCM con clave del Worker; revelado administrativo protegido y auditado.
 
