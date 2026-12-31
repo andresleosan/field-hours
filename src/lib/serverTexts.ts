@@ -341,9 +341,9 @@ const fields: Record<string, keyof Translations> = {
   "Pay date": "payDate",
 };
 
-/** A text of the server in the chosen language; one that is not known here stays as it comes. */
+/** A text of the server in the chosen language, with British spelling; one that is not known here stays as it comes. */
 export function serverText(message: string, lang: Language): string {
-  if (lang === "en") return message;
+  if (lang === "en") return message.replace("organization", "organisation");
   if (message in serverTexts) return serverTexts[message][lang];
   for (const [ending, text] of Object.entries(fieldTexts)) {
     const field = message.endsWith(ending) && fields[message.slice(0, -ending.length)];

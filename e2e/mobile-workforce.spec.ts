@@ -327,3 +327,23 @@ for (const language of ["es", "en", "pt"] as const) {
     await expectNoHorizontalClipping(page);
   });
 }
+
+test.describe("on a device in Spanish", () => {
+  test.use({ locale: "es-ES" });
+
+  test("the app opens in British English until another language is chosen", async ({ context, page }) => {
+    await context.route("**/api/**", (route) => route.fulfill({ status: 401, json: { error: "Sign in to continue.", code: "UNAUTHENTICATED" } }));
+    for (const address of ["/", "/join", "/?reset=one-time"]) {
+      await page.goto(address);
+      await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+      await expect(page).toHaveTitle("Field Hours — Construction & Workforce Time Clock");
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Welcome back|Join your team|Reset password/);
+    }
+
+    await page.getByRole("button", { name: "ES", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Restablecer contraseña" })).toBeVisible();
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "Bienvenido de nuevo" })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  });
+});

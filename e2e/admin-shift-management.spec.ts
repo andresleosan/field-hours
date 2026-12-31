@@ -9,23 +9,23 @@ test("admin creates a complete workday with a required employee-visible descript
   await page.goto("/");
   await page.getByRole("button", { name: "History & Reports", exact: true }).filter({ visible: true }).click();
 
-  const addButton = page.getByRole("button", { name: "Add workday", exact: true });
+  const addButton = page.getByRole("button", { name: "Add shift", exact: true });
   await expect(addButton).toBeEnabled();
   await addButton.click();
 
-  const dialog = page.getByRole("dialog", { name: "Create workday hours" });
+  const dialog = page.getByRole("dialog", { name: "Add a shift" });
   await expect(dialog).toBeVisible();
   await dialog.getByRole("combobox", { name: "Worker *" }).selectOption("worker-1");
   await dialog.getByRole("combobox", { name: "Project / Site (optional)" }).selectOption("project-1");
-  const description = dialog.getByRole("textbox", { name: "Workday description *" });
+  const description = dialog.getByRole("textbox", { name: "Shift description *" });
   await expect(description).toHaveAttribute("required", "");
   // The server refuses line breaks, so the app sends the text in one line.
   await description.fill("Approved paper timesheet\nfor site work.");
   await dialog.getByLabel("Break hours", { exact: true }).fill("1");
   await dialog.getByLabel("Break minutes", { exact: true }).fill("15");
-  await dialog.getByRole("button", { name: "Save Workday" }).click();
+  await dialog.getByRole("button", { name: "Save Shift" }).click();
 
-  await expect(page.getByRole("status")).toContainText("Workday created successfully");
+  await expect(page.getByRole("status")).toContainText("Shift created successfully");
   await expect(page.getByText("Worker Test", { exact: true }).filter({ visible: true }).last()).toBeVisible();
 
   const createCall = api.calls.find((call) => call.method === "POST" && call.path === "/api/admin/shifts/create");

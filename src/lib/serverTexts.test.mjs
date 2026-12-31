@@ -9,12 +9,12 @@ const require = createRequire(import.meta.url);
 const esbuild = await import(pathToFileURL(require.resolve("esbuild", { paths: [dirname(require.resolve("lovable-tagger"))] })).href);
 const out = await esbuild.build({
   stdin: {
-    contents: 'export * from "./serverTexts"; export { ApiClientError } from "./safeClient"; export { LocationError } from "./timeClock";',
+    contents: 'export * from "./serverTexts"; export { ApiClientError } from "./safeClient"; export { LocationError } from "./timeClock"; export { translations } from "./i18n.constants";',
     resolveDir: fileURLToPath(new URL(".", import.meta.url)),
   },
   bundle: true, format: "esm", platform: "neutral", write: false,
 });
-const { ApiClientError, LocationError, messageFrom, serverText } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString("base64")}`);
+const { ApiClientError, LocationError, messageFrom, serverText, translations } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString("base64")}`);
 
 const serverFolder = new URL("../../cloudflare/src/", import.meta.url);
 const server = readdirSync(serverFolder)
@@ -86,6 +86,12 @@ test("messages with a field or with years name them in the chosen language", () 
   assert.equal(serverText("Adjustment reason contains unsupported control characters.", "es"), "Motivo del Ajuste: escríbelo en una sola línea, sin tabulaciones.");
   assert.equal(serverText("Clock-in time must be a valid date and time.", "pt"), "Horário de Entrada: a data ou a hora não é válida.");
   assert.equal(serverText("Jersey payroll rules are configured for 2026 and 2027 only.", "es"), "Las reglas de nómina de Jersey solo están configuradas para 2026 y 2027.");
+});
+
+test("English is British", () => {
+  const american = /(organi|authori|recogni|synchroni|customi|summari|categori|initiali|finali|minimi|analy)z|\b(labor|color|favorite|center|meters?|canceled|license|job ?site|workday|vacation|zip code)\b/i;
+  const read = [...Object.values(translations.en), ...fixed.filter((message) => !neverShown.includes(message)).map((message) => serverText(message, "en"))];
+  assert.deepEqual(read.filter((text) => american.test(text)), []);
 });
 
 test("English and unknown messages are shown as they come", () => {

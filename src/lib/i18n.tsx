@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { I18nContext } from "./i18nContext";
-import { translations, type Language, type Translations } from "./i18n.constants";
+import { locales, translations, type Language, type Translations } from "./i18n.constants";
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Language>(() => {
@@ -8,7 +8,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     if (saved && (saved === "es" || saved === "en" || saved === "pt")) {
       return saved;
     }
-    return "es";
+    return "en";
   });
 
   const setLang = (newLang: Language) => {
@@ -17,12 +17,12 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    document.documentElement.lang = lang;
+    document.documentElement.lang = lang === "en" ? locales.en : lang;
     document.title = translations[lang].documentTitle;
   }, [lang]);
 
   const t = (key: keyof Translations): string => {
-    return translations[lang]?.[key] || translations.es[key] || key;
+    return translations[lang]?.[key] || translations.en[key] || key;
   };
 
   return (

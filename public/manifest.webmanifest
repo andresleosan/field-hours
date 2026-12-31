@@ -1,6 +1,7 @@
 {
   "name": "Field Hours — Workforce Time Clock",
   "short_name": "Field Hours",
+  "lang": "en-GB",
   "description": "Workforce time tracking with location evidence for construction and field teams",
   "start_url": "/",
   "id": "/",

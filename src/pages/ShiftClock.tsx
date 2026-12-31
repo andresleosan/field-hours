@@ -820,7 +820,7 @@ function PasswordResetScreen({ token, onDone }: { token: string; onDone: () => v
   const { lang, t } = useI18n();
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useMessage("");
   const [busy, setBusy] = useState(false);
 
   async function submit(event: FormEvent) {
@@ -844,8 +844,11 @@ function PasswordResetScreen({ token, onDone }: { token: string; onDone: () => v
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-5 py-8">
       <section className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-lg sm:p-8">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/15 text-brand">
-          <ShieldCheck className="h-6 w-6" />
+        <div className="flex items-center justify-between">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/15 text-brand">
+            <ShieldCheck className="h-6 w-6" />
+          </div>
+          <LanguageSwitcher />
         </div>
         <p className="label-eyebrow mt-7">Field Hours</p>
         <h1 className="mt-2 text-2xl font-semibold">{t("resetPassword")}</h1>

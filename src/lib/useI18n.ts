@@ -6,9 +6,9 @@ export function useI18n() {
   const context = useContext(I18nContext);
   if (!context) {
     return {
-      lang: "es" as Language,
+      lang: "en" as Language,
       setLang: () => {},
-      t: (key: keyof Translations) => translations.es[key] || key,
+      t: (key: keyof Translations) => translations.en[key] || key,
     };
   }
   return context;

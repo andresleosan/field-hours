@@ -220,7 +220,7 @@ test("worker sees the mandatory description for an admin-created workday with re
 
   await page.goto("/");
   await page.getByRole("button", { name: "History & Reports", exact: true }).filter({ visible: true }).click();
-  const heading = page.getByText("Workday added by an administrator", { exact: true });
+  const heading = page.getByText("Shift added by an administrator", { exact: true });
   await expect(heading).toBeVisible();
   await expect(page.getByText(/Approved paper timesheet for site work\./)).toBeVisible();
 

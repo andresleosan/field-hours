@@ -77,10 +77,10 @@ test("mobile dialogs remain legible at 390x844", async ({ context, page }, testI
   await installAdminApi(context);
   await page.goto("/clock?section=history");
 
-  const addWorkday = page.getByRole("button", { name: "Add workday", exact: true });
+  const addWorkday = page.getByRole("button", { name: "Add shift", exact: true });
   await addWorkday.focus();
   await page.keyboard.press("Enter");
-  const workdayDialog = page.getByRole("dialog", { name: "Create workday hours" });
+  const workdayDialog = page.getByRole("dialog", { name: "Add a shift" });
   await expect(workdayDialog).toBeVisible();
   await expectLegiblePage(page, testInfo, "admin-workday-dialog-mobile-390x844");
   await page.keyboard.press("Escape");
