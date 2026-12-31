@@ -44,30 +44,32 @@ test("Pages static responses preserve asset metadata and match Vercel security h
   }
 });
 
-test("Pages API proxy preserves the backend response without static header overrides", async () => {
-  const originalFetch = globalThis.fetch;
-  let forwardedRequest;
-  globalThis.fetch = async (request) => {
-    forwardedRequest = request;
-    return new Response(JSON.stringify({ ok: true }), {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
-    });
-  };
+test("Pages hands API requests to the bound Worker and keeps its response as it is", async () => {
+  let forwarded;
+  const response = await pagesWorker.fetch(
+    new Request("https://field-hours.pages.dev/api/health", { headers: { Origin: "https://field-hours.pages.dev" } }),
+    {
+      API: {
+        fetch: async (request) => {
+          forwarded = request;
+          return Response.json({ ok: true });
+        },
+      },
+      ASSETS: { fetch: async () => assert.fail("API route reached static assets") },
+    },
+  );
 
-  try {
-    const response = await pagesWorker.fetch(
-      new Request("https://field-hours-staging.pages.dev/api/health"),
-      { ASSETS: { fetch: async () => assert.fail("API route reached static assets") } },
-    );
+  // The Worker checks the origin and names the cookies by host, so both must arrive untouched.
+  assert.equal(forwarded.url, "https://field-hours.pages.dev/api/health");
+  assert.equal(forwarded.headers.get("origin"), "https://field-hours.pages.dev");
+  assert.equal(response.headers.get("content-security-policy"), null);
+  assert.deepEqual(await response.json(), { ok: true });
+});
 
-    assert.equal(
-      new URL(forwardedRequest.url).hostname,
-      "field-hours-api-staging.andres-san1404.workers.dev",
-    );
-    assert.equal(response.headers.get("content-security-policy"), null);
-    assert.deepEqual(await response.json(), { ok: true });
-  } finally {
-    globalThis.fetch = originalFetch;
-  }
+test("Pages without its API binding says so instead of reaching another environment", async () => {
+  const response = await pagesWorker.fetch(
+    new Request("https://field-hours.pages.dev/api/health"),
+    { ASSETS: { fetch: async () => assert.fail("API route reached static assets") } },
+  );
+  assert.equal(response.status, 503);
 });

@@ -1,5 +1,3 @@
-const API_ORIGIN = "https://field-hours-api-staging.andres-san1404.workers.dev";
-
 const SECURITY_HEADERS = {
   "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.workers.dev https://*.openstreetmap.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; worker-src 'self' blob:; manifest-src 'self'",
   "X-Content-Type-Options": "nosniff",
@@ -23,9 +21,10 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
-      const apiUrl = new URL(url);
-      apiUrl.hostname = new URL(API_ORIGIN).hostname;
-      return fetch(new Request(apiUrl, request));
+      // Each Pages project binds its own API: field-hours-api in production, field-hours-api-staging in staging.
+      return env.API
+        ? env.API.fetch(request)
+        : Response.json({ error: "API_NOT_BOUND", message: "The service is not available right now." }, { status: 503 });
     }
 
     const response = await env.ASSETS.fetch(request);

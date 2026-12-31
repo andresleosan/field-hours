@@ -57,7 +57,7 @@ export default defineConfig(({ mode }) => ({
         changeOrigin: true,
         secure: true,
         headers: {
-          origin: "https://field-hours.vercel.app",
+          origin: "https://field-hours.pages.dev",
         },
       },
     },
