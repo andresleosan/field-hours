@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { I18nProvider } from "@/lib/i18n";
+import { useI18n } from "@/lib/useI18n";
 import ShiftClock from "./pages/ShiftClock";
 
 // Lazy load additional management modules on demand
@@ -29,11 +30,14 @@ const queryClient = new QueryClient({
   },
 });
 
-const RouteFallback = () => (
-  <div className="flex min-h-screen items-center justify-center bg-background">
-    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" aria-label="Loading" />
-  </div>
-);
+const RouteFallback = () => {
+  const { t } = useI18n();
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background">
+      <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" aria-label={t("loading")} />
+    </div>
+  );
+};
 
 const App = () => (
   <QueryClientProvider client={queryClient}>

@@ -1,3 +1,4 @@
+import { locales, type Language } from "./i18n.constants";
 import { backend, type SessionUser } from "./safeClient";
 import { shiftDateTime } from "./shiftDateTime";
 
@@ -511,11 +512,11 @@ export function formatMinutes(minutes: number): string {
   return `${h}h ${String(m).padStart(2, "0")}m`;
 }
 
-export function formatCalendarDate(value: string, timezone: string): string {
+export function formatCalendarDate(value: string, timezone: string, lang: Language): string {
   const date = new Date(`${value}T12:00:00Z`);
   if (!Number.isFinite(date.getTime())) return value;
   try {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(locales[lang], {
       timeZone: timezone,
       dateStyle: "medium",
     }).format(date);
@@ -527,38 +528,40 @@ export function formatCalendarDate(value: string, timezone: string): string {
 export function formatRecordedTime(
   value: string | Date | null | undefined,
   timezone: string,
+  lang: Language,
 ): string {
   if (!value) return "";
   const date = value instanceof Date ? value : new Date(value);
   if (!Number.isFinite(date.getTime())) return "";
 
   try {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(locales[lang], {
       timeZone: timezone,
       hour: "2-digit",
       minute: "2-digit",
     }).format(date);
   } catch {
-    return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    return date.toLocaleTimeString(locales[lang], { hour: "2-digit", minute: "2-digit" });
   }
 }
 
 export function formatRecordedDateTime(
   value: string | Date | null | undefined,
   timezone: string,
+  lang: Language,
 ): string {
   if (!value) return "";
   const date = value instanceof Date ? value : new Date(value);
   if (!Number.isFinite(date.getTime())) return "";
 
   try {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(locales[lang], {
       timeZone: timezone,
       dateStyle: "short",
       timeStyle: "short",
     }).format(date);
   } catch {
-    return date.toLocaleString();
+    return date.toLocaleString(locales[lang]);
   }
 }
 

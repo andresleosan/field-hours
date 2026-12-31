@@ -18,6 +18,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { locales } from "@/lib/i18n.constants";
 import { downloadSalaryAdvicePdf, SalaryAdvicePdfError } from "@/lib/salaryAdvicePdf";
 import { messageFrom } from "@/lib/serverTexts";
 import {
@@ -477,7 +478,6 @@ function SalaryAdviceCalculator({
   const documentRevision = useRef(0);
   const values = useMemo(() => periodType === "weekly" ? weekOptions() : monthOptions(), [periodType]);
   const selectedProfile = profiles.find((profile) => profile.userId === userId);
-  const locale = lang === "es" ? "es-ES" : lang === "pt" ? "pt-PT" : "en-GB";
   const sectionCopy = {
     business: t("salaryBusinessSection"),
     employeePeriod: t("salaryEmployeePeriodGroup"),
@@ -518,9 +518,9 @@ function SalaryAdviceCalculator({
   }
 
   function optionLabel(start: string): string {
-    const formatter = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+    const formatter = new Intl.DateTimeFormat(locales[lang], { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
     if (periodType === "weekly") return `${formatter.format(new Date(`${start}T00:00:00Z`))} – ${formatter.format(new Date(`${addDays(start, 6)}T00:00:00Z`))}`;
-    return new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${start}T00:00:00Z`));
+    return new Intl.DateTimeFormat(locales[lang], { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${start}T00:00:00Z`));
   }
 
   async function calculate(downloadPdf: boolean): Promise<void> {

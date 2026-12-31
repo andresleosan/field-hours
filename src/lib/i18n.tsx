@@ -18,6 +18,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang;
+    document.title = translations[lang].documentTitle;
   }, [lang]);
 
   const t = (key: keyof Translations): string => {

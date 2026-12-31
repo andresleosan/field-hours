@@ -6,44 +6,52 @@ const localeCopy: Record<MockLanguage, {
   adminProjectsHeading: string;
   adminSalaryHeading: string;
   clockIn: string;
+  completed: string;
   history: string;
   more: string;
   pay: string;
   teamAccessHeading: string;
   workerHistoryHeading: string;
+  workerRole: string;
 }> = {
   en: {
     adminProjects: "Projects & Sites",
     adminProjectsHeading: "Manage Construction Projects",
     adminSalaryHeading: "Calculate and download Salary Advice",
     clockIn: "Clock in",
+    completed: "Completed",
     history: "History & Reports",
     more: "More",
     pay: "Hours overview",
     teamAccessHeading: "Team & access",
     workerHistoryHeading: "My Past Shifts",
+    workerRole: "Worker",
   },
   es: {
     adminProjects: "Proyectos y Obras",
     adminProjectsHeading: "Gestión de Proyectos y Obras",
     adminSalaryHeading: "Calcular y descargar Salary Advice",
     clockIn: "Marcar Entrada",
+    completed: "Completada",
     history: "Historial y Reportes",
     more: "Más",
     pay: "Resumen de horas",
     teamAccessHeading: "Equipo y accesos",
     workerHistoryHeading: "Mis Turnos Anteriores",
+    workerRole: "Trabajador",
   },
   pt: {
     adminProjects: "Projetos e Obras",
     adminProjectsHeading: "Gestão de Obras e Projetos",
     adminSalaryHeading: "Calcular e baixar Salary Advice",
     clockIn: "Bater Entrada",
+    completed: "Concluída",
     history: "Histórico e Relatórios",
     more: "Mais",
     pay: "Resumo de horas",
     teamAccessHeading: "Equipe e acessos",
     workerHistoryHeading: "Meus Turnos Anteriores",
+    workerRole: "Funcionário",
   },
 };
 
@@ -303,8 +311,12 @@ for (const language of ["es", "en", "pt"] as const) {
   test(`admin key routes remain localized in ${language.toUpperCase()}`, async ({ context, page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await installAdminApi(context, { denseData: true, language });
-    await page.goto("/clock?section=salary");
+    await page.goto("/clock");
+    await expect(page.getByTestId("admin-team-member").first()).toContainText(`${copy.workerRole} · `);
+    await visibleButton(page, copy.history).click();
+    await expect(page.getByTestId("admin-history-record").first().getByText(copy.completed, { exact: true })).toBeVisible();
 
+    await page.goto("/clock?section=salary");
     await expect(page.getByRole("heading", { name: copy.adminSalaryHeading })).toBeVisible();
     await visibleButton(page, copy.adminProjects).click();
     await expect(page).toHaveURL(/section=projects/);

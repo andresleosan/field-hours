@@ -13,7 +13,7 @@ export function SelfieModal({ onCapture, onClose }: SelfieModalProps) {
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
-  const [cameraError, setCameraError] = useState<string | null>(null);
+  const [cameraError, setCameraError] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -36,7 +36,7 @@ export function SelfieModal({ onCapture, onClose }: SelfieModalProps) {
     let activeStream: MediaStream | null = null;
 
     async function initCamera() {
-      setCameraError(null);
+      setCameraError(false);
       try {
         const ms = await navigator.mediaDevices.getUserMedia({
           video: {
@@ -53,7 +53,7 @@ export function SelfieModal({ onCapture, onClose }: SelfieModalProps) {
         }
       } catch (err) {
         console.error("Camera access error:", err);
-        setCameraError("Camera unavailable or permission denied.");
+        setCameraError(true);
       }
     }
 
@@ -171,7 +171,7 @@ export function SelfieModal({ onCapture, onClose }: SelfieModalProps) {
             <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-border bg-black shadow-inner">
               <img src={capturedImage} alt={t("takeSelfiePrompt")} className="h-full w-full object-cover" />
               <div className="absolute top-2 right-2 rounded-lg bg-black/60 px-2 py-1 text-[11px] font-semibold text-white">
-                ✓ Ready
+                ✓ {t("photoReady")}
               </div>
             </div>
           ) : cameraError ? (
@@ -181,8 +181,8 @@ export function SelfieModal({ onCapture, onClose }: SelfieModalProps) {
               role="alert"
             >
               <AlertCircle className="h-10 w-10 text-warning" aria-hidden="true" />
-              <p className="mt-2 text-xs font-semibold text-foreground">{cameraError}</p>
-              <p className="mt-1 text-[11px] text-muted-foreground">You can still clock in without taking a photo.</p>
+              <p className="mt-2 text-xs font-semibold text-foreground">{t("cameraUnavailable")}</p>
+              <p className="mt-1 text-[11px] text-muted-foreground">{t("photoOptional")}</p>
               <button
                 type="button"
                 onClick={handleSkip}

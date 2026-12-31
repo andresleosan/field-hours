@@ -186,6 +186,7 @@ test("messages, also those of the server, are in the chosen language and leave w
   await installWorkerApi(context, { language: "es", failFirstClockOutNetwork: true, rejectRetriedClockOut: true });
 
   await page.goto("/");
+  await expect(page).toHaveTitle("Field Hours — Control de horas en obra");
   await page.getByRole("button", { name: "Marcar Entrada" }).click();
   await expect(page.getByText("Guardado con una nueva verificación GPS y confirmado por el servidor.")).toBeVisible();
   await page.getByRole("button", { name: "Finalizar Jornada" }).click();

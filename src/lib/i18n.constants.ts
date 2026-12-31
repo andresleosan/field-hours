@@ -1,5 +1,8 @@
 export type Language = "es" | "en" | "pt";
 
+/** How each language writes dates and times. */
+export const locales: Record<Language, string> = { es: "es-ES", en: "en-GB", pt: "pt-PT" };
+
 export interface Translations {
   // Navigation & Shell
   appTitle: string;
@@ -30,6 +33,7 @@ export interface Translations {
   offline: string;
   syncPending: string;
   syncedSuccess: string;
+  syncNow: string;
   offlineActionRejected: string;
   checkConnection: string;
   locationFooterNotice: string;
@@ -38,6 +42,13 @@ export interface Translations {
   installAppAndroidHelp: string;
   installAppDismissed: string;
   installAppError: string;
+  documentTitle: string;
+  language: string;
+  notifications: string;
+  refresh: string;
+  pageNotFound: string;
+  pageNotFoundDetail: string;
+  backToStart: string;
   salaryAdviceTab: string;
   salaryAdviceTabShort: string;
   address: string;
@@ -175,12 +186,26 @@ export interface Translations {
   confirmPassword: string;
   savePassword: string;
   passwordsDoNotMatch: string;
+  loginHeadline: string;
+  loginDetail: string;
   signInFailed: string;
+  or: string;
+  continueWithGoogle: string;
+  googleApprovalHelp: string;
   googleApprovalPending: string;
   googleSignInFailed: string;
+  forgotPassword: string;
+  cancelReset: string;
+  resetRequestHelp: string;
+  accountEmail: string;
+  requestReset: string;
   resetRequestSent: string;
   resetRequestFailed: string;
+  resetPassword: string;
+  resetPasswordDetail: string;
   passwordChangeFailed: string;
+  keepPassword: string;
+  keepPasswordDetail: string;
 
   // Worker View
   workerHeaderTitle: string;
@@ -222,6 +247,9 @@ export interface Translations {
   retake: string;
   confirmPhoto: string;
   photoVerified: string;
+  photoReady: string;
+  photoOptional: string;
+  cameraUnavailable: string;
   viewPhoto: string;
   openMap: string;
   locationEvidenceTitle: string;
@@ -265,17 +293,43 @@ export interface Translations {
   recordedPastShifts: string;
   shiftsFound: string;
   teamLoadFailed: string;
+  accounts: string;
+  expiresAt: string;
   invitationReady: string;
   invitationFailed: string;
   invitationCopyFailed: string;
+  approve: string;
+  reject: string;
+  accountAccess: string;
+  googleRequestsTitle: string;
+  googleRequestsHelp: string;
+  googleAccessRequest: string;
+  googleLinkRequest: string;
   googleRequestApproved: string;
   googleRequestRejected: string;
   googleRequestFailed: string;
+  accountRecovery: string;
+  resetRequestsTitle: string;
+  resetRequestsHelp: string;
+  generateLink: string;
+  resetLinkLabel: string;
   resetLinkReady: string;
   resetLinkFailed: string;
   resetLinkCopyFailed: string;
   resetRequestRejected: string;
   resetRejectFailed: string;
+  auditTrail: string;
+  requestHistory: string;
+  requestHistoryHelp: string;
+  noRequestHistory: string;
+  requestApproved: string;
+  requestRejected: string;
+  requestIssued: string;
+  completed: string;
+  colType: string;
+  colUser: string;
+  colRequested: string;
+  colReviewedBy: string;
 
   // History & Reports
   reportsTitle: string;
@@ -314,6 +368,7 @@ export interface Translations {
   colClockOut: string;
   colBreak: string;
   colNetHours: string;
+  colDuration: string;
   colStatus: string;
   colActions: string;
   noShiftsFound: string;
@@ -376,6 +431,10 @@ export interface Translations {
   projectCreateFailed: string;
   projectSaveFailed: string;
   projectSaved: string;
+  projectNamePlaceholder: string;
+  siteAddressPlaceholder: string;
+  latitude: string;
+  longitude: string;
 }
 
 export const translations: Record<Language, Translations> = {
@@ -406,8 +465,9 @@ export const translations: Record<Language, Translations> = {
     liveStatus: "Actualizado",
     online: "En línea",
     offline: "Sin conexión",
-    syncPending: "pendientes de sincronizar",
+    syncPending: "pendiente(s) de sincronizar",
     syncedSuccess: "acción(es) sincronizada(s) con el servidor.",
+    syncNow: "Sincronizar",
     offlineActionRejected: "El servidor no aceptó una acción hecha sin conexión:",
     checkConnection: "Revisa tu conexión e inténtalo de nuevo.",
     locationFooterNotice: "La ubicación GPS solo se captura al pulsar una acción de fichaje.",
@@ -416,6 +476,13 @@ export const translations: Record<Language, Translations> = {
     installAppAndroidHelp: "En Android, abre el menú de Chrome y toca “Instalar aplicación” o “Añadir a pantalla principal”.",
     installAppDismissed: "La instalación no se completó. Puedes usar el menú de Chrome para intentarlo de nuevo.",
     installAppError: "Chrome no pudo abrir la instalación. Usa su menú y toca “Instalar aplicación” o “Añadir a pantalla principal”.",
+    documentTitle: "Field Hours — Control de horas en obra",
+    language: "Idioma",
+    notifications: "Notificaciones",
+    refresh: "Actualizar",
+    pageNotFound: "Aquí no hay nada",
+    pageNotFoundDetail: "no es una página de Field Hours.",
+    backToStart: "Volver al inicio",
     salaryAdviceTab: "Salary Advice",
     salaryAdviceTabShort: "Salary",
     address: "Dirección",
@@ -502,7 +569,7 @@ export const translations: Record<Language, Translations> = {
     hoursLabel: "Horas",
     grossPay: "Bruto",
     itisLabel: "ITIS",
-    socialSecurityLabel: "Seguridad Social",
+    socialSecurityLabel: "Social Security",
     totalDeductions: "Deducciones",
     netPay: "Neto",
     estimateNotice: "Estimación basada en turnos completados y en las reglas de Jersey del año de pago; confirma el resultado con el aviso oficial.",
@@ -510,7 +577,7 @@ export const translations: Record<Language, Translations> = {
     profileDetails: "Datos del empleado",
     employeeNumber: "Número de empleado",
     taxReference: "Referencia fiscal (ITIS)",
-    socialReference: "Referencia de Seguridad Social",
+    socialReference: "Referencia de Social Security",
     hoursSummaryTitle: "Resumen de horas",
     hoursSummaryHelp: "Solo turnos completados. Las fechas y periodos del Salary Advice los elige el administrador.",
     thisMonth: "Este mes",
@@ -552,12 +619,26 @@ export const translations: Record<Language, Translations> = {
     confirmPassword: "Confirmar nueva contraseña",
     savePassword: "Guardar contraseña",
     passwordsDoNotMatch: "Las contraseñas no coinciden.",
+    loginHeadline: "El reloj que acompaña tu jornada.",
+    loginDetail: "Una sola acción clara cada vez, con geocercas por proyecto y ubicación verificada al momento.",
     signInFailed: "No pudimos iniciar tu sesión.",
+    or: "o",
+    continueWithGoogle: "Continuar con Google",
+    googleApprovalHelp: "La primera vez que entres con Google, un administrador debe aprobar tu acceso.",
     googleApprovalPending: "Tu solicitud de acceso con Google espera la aprobación de un administrador. Inténtalo de nuevo cuando esté aprobada.",
     googleSignInFailed: "No se pudo completar el acceso con Google. Inténtalo de nuevo.",
+    forgotPassword: "¿Olvidaste tu contraseña?",
+    cancelReset: "Cancelar restablecimiento",
+    resetRequestHelp: "Escribe tu correo. Por seguridad, la respuesta será la misma exista o no una cuenta.",
+    accountEmail: "Correo de la cuenta",
+    requestReset: "Solicitar restablecimiento",
     resetRequestSent: "Solicitud enviada. Un administrador debe generar y compartir contigo un enlace de restablecimiento.",
     resetRequestFailed: "No se pudo solicitar el restablecimiento.",
+    resetPassword: "Restablecer contraseña",
+    resetPasswordDetail: "Define una contraseña nueva de al menos 12 caracteres. Este enlace solo puede usarse una vez.",
     passwordChangeFailed: "No se pudo cambiar la contraseña.",
+    keepPassword: "Continuar sin cambiar la contraseña",
+    keepPasswordDetail: "Podrás seguir usando el sistema y cambiarla más adelante.",
 
     workerHeaderTitle: "Mi Jornada",
     hiUser: "Hola",
@@ -598,6 +679,9 @@ export const translations: Record<Language, Translations> = {
     retake: "Repetir Foto",
     confirmPhoto: "Confirmar y Fichar",
     photoVerified: "Foto verificada",
+    photoReady: "Lista",
+    photoOptional: "Puedes marcar tu entrada sin tomar una foto.",
+    cameraUnavailable: "La cámara no está disponible o no tiene permiso.",
     viewPhoto: "Ver Foto",
     openMap: "Ver mapa",
     locationEvidenceTitle: "Evidencias de Ubicación y Foto",
@@ -640,17 +724,43 @@ export const translations: Record<Language, Translations> = {
     recordedPastShifts: "Turnos Pasados Registrados",
     shiftsFound: "turno(s) encontrados",
     teamLoadFailed: "No se pudo cargar el equipo de hoy.",
+    accounts: "Cuentas",
+    expiresAt: "Vence a las",
     invitationReady: "Invitación lista. Sirve una sola vez y vence en 30 minutos.",
     invitationFailed: "No se pudo crear la invitación.",
     invitationCopyFailed: "Tu navegador no pudo copiar el enlace. El código QR sigue listo para escanear.",
+    approve: "Aprobar",
+    reject: "Rechazar",
+    accountAccess: "Acceso a cuentas",
+    googleRequestsTitle: "Solicitudes de acceso con Google",
+    googleRequestsHelp: "Aprueba a un trabajador nuevo o vincula Google a una cuenta existente.",
+    googleAccessRequest: "Acceso de trabajador nuevo",
+    googleLinkRequest: "Vincular a una cuenta existente",
     googleRequestApproved: "Acceso con Google aprobado.",
     googleRequestRejected: "Solicitud de acceso con Google rechazada.",
     googleRequestFailed: "No se pudo actualizar la solicitud de acceso con Google.",
+    accountRecovery: "Recuperación de cuentas",
+    resetRequestsTitle: "Solicitudes de restablecimiento de contraseña",
+    resetRequestsHelp: "Genera un enlace de un solo uso y compártelo en privado con el trabajador.",
+    generateLink: "Generar enlace",
+    resetLinkLabel: "Enlace de restablecimiento de un solo uso",
     resetLinkReady: "Enlace de restablecimiento generado. Compártelo directamente con el trabajador; vence en 30 minutos.",
     resetLinkFailed: "No se pudo generar el enlace de restablecimiento.",
     resetLinkCopyFailed: "No se pudo copiar el enlace; selecciónalo manualmente.",
     resetRequestRejected: "Solicitud de restablecimiento rechazada.",
     resetRejectFailed: "No se pudo rechazar la solicitud de restablecimiento.",
+    auditTrail: "Registro de auditoría",
+    requestHistory: "Historial de solicitudes",
+    requestHistoryHelp: "Solicitudes revisadas: acceso con Google, cuentas vinculadas y contraseñas.",
+    noRequestHistory: "Aún no hay solicitudes revisadas.",
+    requestApproved: "Aprobada",
+    requestRejected: "Rechazada",
+    requestIssued: "Enlace generado",
+    completed: "Completada",
+    colType: "Tipo",
+    colUser: "Usuario",
+    colRequested: "Solicitado",
+    colReviewedBy: "Revisado por",
 
     reportsTitle: "Historial de Turnos y Reportes",
     periodFilter: "Período",
@@ -689,6 +799,7 @@ export const translations: Record<Language, Translations> = {
     colClockOut: "Salida",
     colBreak: "Pausa",
     colNetHours: "Horas Netas",
+    colDuration: "Duración",
     colStatus: "Estado",
     colActions: "Acciones",
     noShiftsFound: "No se encontraron turnos para este período. Prueba seleccionando 'Todos los registros'.",
@@ -750,6 +861,10 @@ export const translations: Record<Language, Translations> = {
     projectCreateFailed: "No se pudo crear el proyecto.",
     projectSaveFailed: "No se pudo guardar el proyecto.",
     projectSaved: "Proyecto guardado.",
+    projectNamePlaceholder: "Ej. Edificio Residencial Los Olivos",
+    siteAddressPlaceholder: "Ej. Av. Principal #450",
+    latitude: "Latitud",
+    longitude: "Longitud",
   },
   en: {
     appTitle: "Field Hours",
@@ -780,6 +895,7 @@ export const translations: Record<Language, Translations> = {
     offline: "Offline",
     syncPending: "pending to sync",
     syncedSuccess: "action(s) synced with the server.",
+    syncNow: "Sync Now",
     offlineActionRejected: "An offline action was not accepted by the server:",
     checkConnection: "Check your connection and try again.",
     locationFooterNotice: "Location is captured only for a clock action.",
@@ -788,6 +904,13 @@ export const translations: Record<Language, Translations> = {
     installAppAndroidHelp: "On Android, open Chrome’s menu and tap “Install app” or “Add to Home screen”.",
     installAppDismissed: "Installation was not completed. You can retry from Chrome’s menu.",
     installAppError: "Chrome could not open the installer. Use its menu and tap “Install app” or “Add to Home screen”.",
+    documentTitle: "Field Hours — Construction & Workforce Time Clock",
+    language: "Language",
+    notifications: "Notifications",
+    refresh: "Refresh",
+    pageNotFound: "Nothing here",
+    pageNotFoundDetail: "is not a page in Field Hours.",
+    backToStart: "Back to the start",
     salaryAdviceTab: "Salary Advice",
     salaryAdviceTabShort: "Salary",
     address: "Address",
@@ -924,12 +1047,26 @@ export const translations: Record<Language, Translations> = {
     confirmPassword: "Confirm password",
     savePassword: "Save password",
     passwordsDoNotMatch: "The passwords do not match.",
+    loginHeadline: "Time that follows the workday.",
+    loginDetail: "One clear action at a time, with project geofences and fresh location checks.",
     signInFailed: "We could not sign you in.",
+    or: "or",
+    continueWithGoogle: "Continue with Google",
+    googleApprovalHelp: "New Google accounts and account migrations need administrator approval.",
     googleApprovalPending: "Your Google request is waiting for administrator approval. Try again after it is approved.",
     googleSignInFailed: "Google sign-in could not be completed. Please try again.",
+    forgotPassword: "Forgot your password?",
+    cancelReset: "Cancel reset",
+    resetRequestHelp: "Enter your email. For security, the answer is the same whether or not an account exists.",
+    accountEmail: "Account email",
+    requestReset: "Request reset",
     resetRequestSent: "Request sent. An administrator must generate a reset link and share it with you.",
     resetRequestFailed: "The password reset could not be requested.",
+    resetPassword: "Reset password",
+    resetPasswordDetail: "Choose a new password of at least 12 characters. This link can only be used once.",
     passwordChangeFailed: "The password could not be changed.",
+    keepPassword: "Continue without changing the password",
+    keepPasswordDetail: "You can keep using the system and change it later.",
 
     workerHeaderTitle: "My shift",
     hiUser: "Hi",
@@ -970,6 +1107,9 @@ export const translations: Record<Language, Translations> = {
     retake: "Retake Photo",
     confirmPhoto: "Confirm & Clock In",
     photoVerified: "Photo verified",
+    photoReady: "Ready",
+    photoOptional: "You can still clock in without taking a photo.",
+    cameraUnavailable: "Camera unavailable or permission denied.",
     viewPhoto: "View Photo",
     openMap: "Open map",
     locationEvidenceTitle: "Location & Photo evidence",
@@ -1012,17 +1152,43 @@ export const translations: Record<Language, Translations> = {
     recordedPastShifts: "Recorded Past Shifts",
     shiftsFound: "shift(s) found",
     teamLoadFailed: "Today’s team could not be loaded.",
+    accounts: "Accounts",
+    expiresAt: "Expires",
     invitationReady: "One-time invitation ready. It expires in 30 minutes.",
     invitationFailed: "The invitation could not be created.",
     invitationCopyFailed: "Your browser could not copy the link. The QR code is still ready to scan.",
+    approve: "Approve",
+    reject: "Reject",
+    accountAccess: "Account access",
+    googleRequestsTitle: "Google sign-in requests",
+    googleRequestsHelp: "Approve a new worker or link Google to an existing account.",
+    googleAccessRequest: "New worker access",
+    googleLinkRequest: "Link to existing account",
     googleRequestApproved: "Google sign-in approved.",
     googleRequestRejected: "Google sign-in request rejected.",
     googleRequestFailed: "The Google sign-in request could not be updated.",
+    accountRecovery: "Account recovery",
+    resetRequestsTitle: "Password reset requests",
+    resetRequestsHelp: "Generate a one-time link and share it privately with the worker.",
+    generateLink: "Generate link",
+    resetLinkLabel: "One-time reset link",
     resetLinkReady: "Reset link generated. Share it directly with the worker; it expires in 30 minutes.",
     resetLinkFailed: "The reset link could not be generated.",
     resetLinkCopyFailed: "The link could not be copied; select it manually.",
     resetRequestRejected: "Password reset request rejected.",
     resetRejectFailed: "The password reset request could not be rejected.",
+    auditTrail: "Audit trail",
+    requestHistory: "Request history",
+    requestHistoryHelp: "Reviewed Google access, migrations and password reset requests.",
+    noRequestHistory: "No reviewed requests yet.",
+    requestApproved: "Approved",
+    requestRejected: "Rejected",
+    requestIssued: "Link generated",
+    completed: "Completed",
+    colType: "Type",
+    colUser: "User",
+    colRequested: "Requested",
+    colReviewedBy: "Reviewed by",
 
     reportsTitle: "Shift History & Reports",
     periodFilter: "Period",
@@ -1061,6 +1227,7 @@ export const translations: Record<Language, Translations> = {
     colClockOut: "Clock Out",
     colBreak: "Break",
     colNetHours: "Net Hours",
+    colDuration: "Duration",
     colStatus: "Status",
     colActions: "Actions",
     noShiftsFound: "No shift records found for this period. Try selecting 'All Records'.",
@@ -1122,6 +1289,10 @@ export const translations: Record<Language, Translations> = {
     projectCreateFailed: "Could not create project.",
     projectSaveFailed: "Could not save project.",
     projectSaved: "Project saved successfully.",
+    projectNamePlaceholder: "e.g. Los Olivos Residential Building",
+    siteAddressPlaceholder: "e.g. 450 Main Street",
+    latitude: "Latitude",
+    longitude: "Longitude",
   },
   pt: {
     appTitle: "Field Hours",
@@ -1150,8 +1321,9 @@ export const translations: Record<Language, Translations> = {
     liveStatus: "Atualizado",
     online: "Online",
     offline: "Offline",
-    syncPending: "pendentes de sincronização",
+    syncPending: "pendente(s) de sincronização",
     syncedSuccess: "ação(ões) sincronizada(s) com o servidor.",
+    syncNow: "Sincronizar",
     offlineActionRejected: "O servidor não aceitou uma ação feita sem conexão:",
     checkConnection: "Verifique sua conexão e tente novamente.",
     locationFooterNotice: "A localização GPS é capturada apenas ao bater o ponto.",
@@ -1160,6 +1332,13 @@ export const translations: Record<Language, Translations> = {
     installAppAndroidHelp: "No Android, abra o menu do Chrome e toque em “Instalar app” ou “Adicionar à tela inicial”.",
     installAppDismissed: "A instalação não foi concluída. Você pode tentar novamente pelo menu do Chrome.",
     installAppError: "O Chrome não conseguiu abrir a instalação. Use o menu e toque em “Instalar app” ou “Adicionar à tela inicial”.",
+    documentTitle: "Field Hours — Controle de ponto em obras",
+    language: "Idioma",
+    notifications: "Notificações",
+    refresh: "Atualizar",
+    pageNotFound: "Não há nada aqui",
+    pageNotFoundDetail: "não é uma página do Field Hours.",
+    backToStart: "Voltar ao início",
     salaryAdviceTab: "Salary Advice",
     salaryAdviceTabShort: "Salary",
     address: "Endereço",
@@ -1246,7 +1425,7 @@ export const translations: Record<Language, Translations> = {
     hoursLabel: "Horas",
     grossPay: "Bruto",
     itisLabel: "ITIS",
-    socialSecurityLabel: "Segurança Social",
+    socialSecurityLabel: "Social Security",
     totalDeductions: "Deduções",
     netPay: "Líquido",
     estimateNotice: "Estimativa baseada em turnos concluídos e nas regras de Jersey do ano de pagamento; confirme com o aviso oficial.",
@@ -1254,7 +1433,7 @@ export const translations: Record<Language, Translations> = {
     profileDetails: "Dados do funcionário",
     employeeNumber: "Número do funcionário",
     taxReference: "Referência fiscal (ITIS)",
-    socialReference: "Referência da Segurança Social",
+    socialReference: "Referência de Social Security",
     hoursSummaryTitle: "Resumo de horas",
     hoursSummaryHelp: "Somente turnos concluídos. O administrador escolhe datas e períodos do Salary Advice.",
     thisMonth: "Este mês",
@@ -1269,7 +1448,7 @@ export const translations: Record<Language, Translations> = {
     checkSavedHours: "Consultar horas guardadas",
     checkingSavedHours: "A consultar horas guardadas…",
     automaticCalculationHelp: "A tarifa e o ITIS do funcionário selecionado são calculados com os dados guardados e os turnos concluídos, incluindo ajustes do administrador.",
-    salaryConfigurationMissing: "Configure o nome e a morada da empresa antes de calcular.",
+    salaryConfigurationMissing: "Configure o nome e o endereço da empresa antes de calcular.",
     profileRateMissing: "Falta atribuir a tarifa horária ou o ITIS do funcionário",
     employeeRateSaved: "Dados salariais do funcionário guardados.",
     employeeRateSaveError: "Não foi possível guardar os dados salariais do funcionário.",
@@ -1296,12 +1475,26 @@ export const translations: Record<Language, Translations> = {
     confirmPassword: "Confirmar nova senha",
     savePassword: "Salvar senha",
     passwordsDoNotMatch: "As senhas não conferem.",
+    loginHeadline: "O relógio que acompanha sua jornada.",
+    loginDetail: "Uma ação clara de cada vez, com geocercas por projeto e localização verificada na hora.",
     signInFailed: "Não foi possível entrar.",
+    or: "ou",
+    continueWithGoogle: "Continuar com o Google",
+    googleApprovalHelp: "Na primeira vez que você entrar com o Google, um administrador deve aprovar seu acesso.",
     googleApprovalPending: "Sua solicitação de acesso com Google aguarda a aprovação de um administrador. Tente novamente quando ela for aprovada.",
     googleSignInFailed: "Não foi possível concluir o acesso com Google. Tente novamente.",
+    forgotPassword: "Esqueceu sua senha?",
+    cancelReset: "Cancelar redefinição",
+    resetRequestHelp: "Digite seu e-mail. Por segurança, a resposta será a mesma, exista ou não uma conta.",
+    accountEmail: "E-mail da conta",
+    requestReset: "Solicitar redefinição",
     resetRequestSent: "Solicitação enviada. Um administrador deve gerar um link de redefinição e compartilhá-lo com você.",
     resetRequestFailed: "Não foi possível solicitar a redefinição.",
+    resetPassword: "Redefinir senha",
+    resetPasswordDetail: "Defina uma nova senha de pelo menos 12 caracteres. Este link só pode ser usado uma vez.",
     passwordChangeFailed: "Não foi possível alterar a senha.",
+    keepPassword: "Continuar sem alterar a senha",
+    keepPasswordDetail: "Você poderá continuar usando o sistema e alterá-la mais tarde.",
 
     workerHeaderTitle: "Meu Ponto",
     hiUser: "Olá",
@@ -1342,6 +1535,9 @@ export const translations: Record<Language, Translations> = {
     retake: "Tirar Outra Foto",
     confirmPhoto: "Confirmar e Registrar",
     photoVerified: "Foto verificada",
+    photoReady: "Pronta",
+    photoOptional: "Você pode bater a entrada sem tirar uma foto.",
+    cameraUnavailable: "Câmera indisponível ou sem permissão.",
     viewPhoto: "Ver Foto",
     openMap: "Ver mapa",
     locationEvidenceTitle: "Comprovantes de Localização e Foto",
@@ -1384,17 +1580,43 @@ export const translations: Record<Language, Translations> = {
     recordedPastShifts: "Turnos Anteriores Registrados",
     shiftsFound: "turno(s) encontrados",
     teamLoadFailed: "Não foi possível carregar a equipe de hoje.",
+    accounts: "Contas",
+    expiresAt: "Expira às",
     invitationReady: "Convite pronto. Vale uma única vez e expira em 30 minutos.",
     invitationFailed: "Não foi possível criar o convite.",
     invitationCopyFailed: "Seu navegador não conseguiu copiar o link. O QR code continua pronto para escanear.",
+    approve: "Aprovar",
+    reject: "Rejeitar",
+    accountAccess: "Acesso às contas",
+    googleRequestsTitle: "Solicitações de acesso com Google",
+    googleRequestsHelp: "Aprove um novo funcionário ou vincule o Google a uma conta existente.",
+    googleAccessRequest: "Acesso de novo funcionário",
+    googleLinkRequest: "Vincular a uma conta existente",
     googleRequestApproved: "Acesso com Google aprovado.",
     googleRequestRejected: "Solicitação de acesso com Google rejeitada.",
     googleRequestFailed: "Não foi possível atualizar a solicitação de acesso com Google.",
+    accountRecovery: "Recuperação de contas",
+    resetRequestsTitle: "Solicitações de redefinição de senha",
+    resetRequestsHelp: "Gere um link de uso único e compartilhe-o em particular com o funcionário.",
+    generateLink: "Gerar link",
+    resetLinkLabel: "Link de redefinição de uso único",
     resetLinkReady: "Link de redefinição gerado. Compartilhe-o diretamente com o funcionário; ele expira em 30 minutos.",
     resetLinkFailed: "Não foi possível gerar o link de redefinição.",
     resetLinkCopyFailed: "Não foi possível copiar o link; selecione-o manualmente.",
     resetRequestRejected: "Solicitação de redefinição rejeitada.",
     resetRejectFailed: "Não foi possível rejeitar a solicitação de redefinição.",
+    auditTrail: "Registro de auditoria",
+    requestHistory: "Histórico de solicitações",
+    requestHistoryHelp: "Solicitações revisadas: acesso com Google, contas vinculadas e senhas.",
+    noRequestHistory: "Ainda não há solicitações revisadas.",
+    requestApproved: "Aprovada",
+    requestRejected: "Rejeitada",
+    requestIssued: "Link gerado",
+    completed: "Concluída",
+    colType: "Tipo",
+    colUser: "Usuário",
+    colRequested: "Solicitado",
+    colReviewedBy: "Revisado por",
 
     reportsTitle: "Histórico de Turnos e Relatórios",
     periodFilter: "Período",
@@ -1432,6 +1654,7 @@ export const translations: Record<Language, Translations> = {
     colClockOut: "Saída",
     colBreak: "Intervalo",
     colNetHours: "Horas Líquidas",
+    colDuration: "Duração",
     colStatus: "Status",
     colActions: "Ações",
     noShiftsFound: "Nenhum registro encontrado para este período. Tente selecionar 'Todos os registros'.",
@@ -1493,5 +1716,9 @@ export const translations: Record<Language, Translations> = {
     projectCreateFailed: "Não foi possível criar o projeto.",
     projectSaveFailed: "Não foi possível salvar o projeto.",
     projectSaved: "Projeto salvo.",
+    projectNamePlaceholder: "Ex. Edifício Residencial Los Olivos",
+    siteAddressPlaceholder: "Ex. Av. Principal, 450",
+    latitude: "Latitude",
+    longitude: "Longitude",
   },
 };

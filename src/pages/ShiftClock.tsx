@@ -49,7 +49,7 @@ import { periodDateRange, shiftDateTime, shiftDateTimeToIso } from "@/lib/shiftD
 import { ApiClientError, type SessionUser } from "@/lib/safeClient";
 import { messageFrom, serverText } from "@/lib/serverTexts";
 import { useI18n, useMessage } from "@/lib/useI18n";
-import type { Translations } from "@/lib/i18n.constants";
+import { locales, type Language, type Translations } from "@/lib/i18n.constants";
 import { PwaInstallAction } from "@/components/PwaInstallAction";
 import { SalaryAdviceWorkspace } from "@/components/payroll/SalaryAdviceWorkspace";
 import {
@@ -170,6 +170,10 @@ function stateCopy(state: ShiftState, t: Translate): { label: string; detail: st
   }[state];
 }
 
+function recordStateLabel(state: ShiftState, t: Translate): string {
+  return state === "complete" ? t("completed") : stateCopy(state, t).label;
+}
+
 function getActionLabel(action: ShiftAction, t: Translate): string {
   switch (action) {
     case "clock_in": return t("clockIn");
@@ -177,6 +181,20 @@ function getActionLabel(action: ShiftAction, t: Translate): string {
     case "end_break": return t("endBreak");
     case "clock_out": return t("finishShift");
     default: return action;
+  }
+}
+
+function googleRequestLabel(requestType: string, t: Translate): string {
+  return requestType === "migration" ? t("googleLinkRequest") : t("googleAccessRequest");
+}
+
+function requestStatusLabel(status: string, t: Translate): string {
+  switch (status) {
+    case "approved": return t("requestApproved");
+    case "rejected": return t("requestRejected");
+    case "issued": return t("requestIssued");
+    case "consumed": return t("completed");
+    default: return status;
   }
 }
 
@@ -190,10 +208,10 @@ function locationLink(location: LocationEvidence): string {
 }
 
 function LanguageSwitcher() {
-  const { lang, setLang } = useI18n();
+  const { lang, setLang, t } = useI18n();
 
   return (
-    <div className="inline-flex items-center rounded-xl border border-border bg-muted/60 p-1 text-xs font-semibold" aria-label="Language">
+    <div className="inline-flex items-center rounded-xl border border-border bg-muted/60 p-1 text-xs font-semibold" aria-label={t("language")}>
       <button
         type="button"
         onClick={() => setLang("es")}
@@ -429,6 +447,7 @@ function PhotoEvidenceModal({
   subtitle: string;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const dialogRef = useModalFocus(onClose);
 
   return (
@@ -447,13 +466,13 @@ function PhotoEvidenceModal({
             <h3 id="photo-evidence-title" data-dialog-initial-focus tabIndex={-1} className="text-sm font-bold outline-none">{title}</h3>
             <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>
           </div>
-          <button type="button" onClick={onClose} className="flex min-h-11 min-w-11 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted" aria-label="Close photo evidence">
+          <button type="button" onClick={onClose} className="flex min-h-11 min-w-11 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted" aria-label={t("close")}>
             <X className="h-4 w-4" />
           </button>
         </div>
         <div className="p-4">
           <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-border bg-black shadow-inner">
-            <img src={photo} alt="Clock-in evidence" className="h-full w-full object-cover" />
+            <img src={photo} alt={t("takeSelfiePrompt")} className="h-full w-full object-cover" />
           </div>
         </div>
       </section>
@@ -524,9 +543,9 @@ function LoginScreen({ onLogin }: { onLogin: (user: SessionUser) => void }) {
               <div className="flex items-center gap-3 text-sm font-semibold tracking-[0.16em] uppercase">
                 <Crosshair className="h-5 w-5 text-brand" /> {t("appTitle")}
               </div>
-              <p className="mt-8 max-w-md text-4xl font-semibold leading-[1.05]">Time that follows the workday.</p>
+              <p className="mt-8 max-w-md text-4xl font-semibold leading-[1.05]">{t("loginHeadline")}</p>
               <p className="mt-6 max-w-sm text-sm leading-6 text-primary-foreground/70">
-                One clear action at a time, with project geofences and fresh location checks.
+                {t("loginDetail")}
               </p>
             </div>
             <div className="flex items-center gap-3 text-xs text-primary-foreground/60">
@@ -622,7 +641,7 @@ function LoginScreen({ onLogin }: { onLogin: (user: SessionUser) => void }) {
             </form>
             <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
               <span className="h-px flex-1 bg-border" />
-              <span>or</span>
+              <span>{t("or")}</span>
               <span className="h-px flex-1 bg-border" />
             </div>
             <button
@@ -635,10 +654,10 @@ function LoginScreen({ onLogin }: { onLogin: (user: SessionUser) => void }) {
               className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 text-sm font-semibold transition hover:bg-muted disabled:cursor-wait disabled:opacity-60"
             >
               <span className="flex h-5 w-5 items-center justify-center rounded-full border border-border text-xs font-bold">G</span>
-              Continue with Google
+              {t("continueWithGoogle")}
             </button>
             <p className="mt-3 text-center text-xs leading-5 text-muted-foreground">
-              New Google accounts and account migrations need administrator approval.
+              {t("googleApprovalHelp")}
             </p>
             <button
               type="button"
@@ -661,12 +680,12 @@ function LoginScreen({ onLogin }: { onLogin: (user: SessionUser) => void }) {
                   }}
                   className="mt-3 w-full text-center text-sm font-medium text-foreground underline-offset-4 hover:underline"
                 >
-                  {showResetRequest ? "Cancelar restablecimiento" : "¿Olvidaste tu contraseña?"}
+                  {showResetRequest ? t("cancelReset") : t("forgotPassword")}
                 </button>
                 {showResetRequest && (
                   <form onSubmit={submitResetRequest} className="mt-5 space-y-3 rounded-2xl border border-border bg-muted/40 p-4">
                     <p className="text-xs leading-5 text-muted-foreground">
-                      Escribe tu correo. Por seguridad, la respuesta será la misma exista o no una cuenta.
+                      {t("resetRequestHelp")}
                     </p>
                     <input
                       required
@@ -675,7 +694,7 @@ function LoginScreen({ onLogin }: { onLogin: (user: SessionUser) => void }) {
                       value={resetEmail}
                       onChange={(event) => setResetEmail(event.target.value)}
                       className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      placeholder="Correo de la cuenta"
+                      placeholder={t("accountEmail")}
                       autoComplete="email"
                     />
                     <button
@@ -684,7 +703,7 @@ function LoginScreen({ onLogin }: { onLogin: (user: SessionUser) => void }) {
                       className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 text-sm font-semibold hover:bg-muted disabled:opacity-60"
                     >
                       {resetBusy && <Loader2 className="h-4 w-4 animate-spin" />}
-                      Solicitar restablecimiento
+                      {t("requestReset")}
                     </button>
                     {resetMessage && <p role="status" className="text-xs leading-5 text-muted-foreground">{resetMessage}</p>}
                   </form>
@@ -784,10 +803,10 @@ function PasswordChangeScreen({
           </button>
         </form>
         <button type="button" onClick={onCancel} className="mt-4 w-full rounded-xl border border-border px-4 py-3 text-sm font-semibold hover:bg-muted">
-          Continuar sin cambiar la contraseÃ±a
+          {t("keepPassword")}
         </button>
         <p className="mt-3 text-center text-xs leading-5 text-muted-foreground">
-          PodrÃ¡s seguir usando el sistema y cambiarla mÃ¡s adelante.
+          {t("keepPasswordDetail")}
         </p>
         <button type="button" onClick={onSignOut} className="mt-4 w-full text-sm text-muted-foreground hover:text-foreground">
           {t("signOut")} ({user.email})
@@ -829,13 +848,13 @@ function PasswordResetScreen({ token, onDone }: { token: string; onDone: () => v
           <ShieldCheck className="h-6 w-6" />
         </div>
         <p className="label-eyebrow mt-7">Field Hours</p>
-        <h1 className="mt-2 text-2xl font-semibold">Restablecer contraseña</h1>
+        <h1 className="mt-2 text-2xl font-semibold">{t("resetPassword")}</h1>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          Define una contraseña nueva de al menos 12 caracteres. Este enlace solo puede usarse una vez.
+          {t("resetPasswordDetail")}
         </p>
         <form onSubmit={submit} className="mt-7 space-y-5">
           <label className="block text-sm font-medium">
-            Nueva contraseña
+            {t("newPassword")}
             <input
               required
               minLength={12}
@@ -848,7 +867,7 @@ function PasswordResetScreen({ token, onDone }: { token: string; onDone: () => v
             />
           </label>
           <label className="block text-sm font-medium">
-            Confirmar contraseña
+            {t("confirmPassword")}
             <input
               required
               minLength={12}
@@ -866,7 +885,7 @@ function PasswordResetScreen({ token, onDone }: { token: string; onDone: () => v
             className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60"
           >
             {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-            Guardar contraseña
+            {t("savePassword")}
           </button>
         </form>
       </section>
@@ -1174,7 +1193,7 @@ function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => v
                 onClick={() => void triggerSync()}
                 className="min-h-11 rounded-xl bg-warning/20 px-3 py-2 hover:bg-warning/30"
               >
-                Sync Now
+                {t("syncNow")}
               </button>
             )}
           </div>
@@ -1194,7 +1213,7 @@ function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => v
         <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
           <div className="flex items-center justify-between border-b border-border px-5 py-4 sm:px-7">
             <div>
-              <p className="label-eyebrow">{new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}</p>
+              <p className="label-eyebrow">{new Date().toLocaleDateString(locales[lang], { weekday: "long", month: "short", day: "numeric" })}</p>
               <h1 className="mt-1 text-2xl font-semibold">{t("hiUser")}, {user.displayName.split(" ")[0]}</h1>
             </div>
             <div className="flex flex-col items-end gap-1 min-[380px]:flex-row min-[380px]:items-center min-[380px]:gap-2">
@@ -1336,7 +1355,7 @@ function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => v
             setPhotoModal({
               photo,
               title: `${user.displayName} — ${getActionLabel(ev.type, t)}`,
-              subtitle: formatRecordedDateTime(ev.at, user.timezone),
+              subtitle: formatRecordedDateTime(ev.at, user.timezone, lang),
             })
           }
         />
@@ -1384,8 +1403,8 @@ function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => v
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    {t("colClockIn")}: {formatRecordedTime(record.clock_in_at, user.timezone)}
-                    {record.clock_out_at ? ` · ${t("colClockOut")}: ${formatRecordedTime(record.clock_out_at, user.timezone)}` : ` · ${t("inProgress")}`}
+                    {t("colClockIn")}: {formatRecordedTime(record.clock_in_at, user.timezone, lang)}
+                    {record.clock_out_at ? ` · ${t("colClockOut")}: ${formatRecordedTime(record.clock_out_at, user.timezone, lang)}` : ` · ${t("inProgress")}`}
                     {record.break_minutes > 0 && ` · ${t("colBreak")}: ${formatMinutes(record.break_minutes)}`}
                   </p>
                   {record.admin_adjustment && (
@@ -1395,7 +1414,7 @@ function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => v
                       </p>
                       <p className="mt-0.5"><span className="font-semibold">{record.admin_adjustment.kind === "created" ? t("adminCreatedDescription") : t("adminAdjustedReason")}:</span> {record.admin_adjustment.reason}</p>
                       <p className="mt-0.5 text-[11px] text-muted-foreground">
-                        {record.admin_adjustment.kind === "created" ? t("adminCreatedAt") : t("adminAdjustedAt")} {formatRecordedDateTime(record.admin_adjustment.adjusted_at, user.timezone)}
+                        {record.admin_adjustment.kind === "created" ? t("adminCreatedAt") : t("adminAdjustedAt")} {formatRecordedDateTime(record.admin_adjustment.adjusted_at, user.timezone, lang)}
                       </p>
                     </div>
                   )}
@@ -1447,7 +1466,7 @@ function WorkerPayrollSummaryCard({
   summary: WorkerPayrollSummary | null;
   timezone: string;
 }) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   return (
     <section className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-7" aria-labelledby="hours-pay-title">
       <div className="flex items-start justify-between gap-4">
@@ -1465,7 +1484,7 @@ function WorkerPayrollSummaryCard({
           <div className="rounded-2xl border border-border bg-muted/30 p-4">
             <p className="text-xs font-semibold text-muted-foreground">{t("thisMonth")}</p>
             <p className="mt-2 font-mono text-2xl font-semibold">{formatMinutes(summary.currentMonthMinutes)}</p>
-            <p className="mt-1 text-xs text-muted-foreground">{summary.currentMonthShifts} {t("completedShiftsLabel").toLowerCase()} · {formatCalendarDate(summary.currentMonthStart, timezone)}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{summary.currentMonthShifts} {t("completedShiftsLabel").toLowerCase()} · {formatCalendarDate(summary.currentMonthStart, timezone, lang)}</p>
           </div>
           <div className="rounded-2xl border border-border bg-muted/30 p-4">
             <p className="text-xs font-semibold text-muted-foreground">{t("allCompletedShiftsLabel")}</p>
@@ -1682,7 +1701,7 @@ function LocationEvidenceList({
   onViewPhoto?: (photo: string, event: ShiftEvent) => void;
   collapsible?: boolean;
 }) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const latestEvent = events.at(-1);
   const header = (
     <div className="flex min-w-0 items-center justify-between gap-4">
@@ -1691,7 +1710,7 @@ function LocationEvidenceList({
         <h2 id={collapsible ? "worker-evidence-title" : undefined} className="mt-1 text-lg font-semibold">{t("locationEvidenceSubtitle")}</h2>
         {collapsible && latestEvent && (
           <p className="mt-1 truncate text-xs text-muted-foreground">
-            {getActionLabel(latestEvent.type, t)} · {formatRecordedTime(latestEvent.at, timezone)} · {events.length}
+            {getActionLabel(latestEvent.type, t)} · {formatRecordedTime(latestEvent.at, timezone, lang)} · {events.length}
           </p>
         )}
       </div>
@@ -1727,7 +1746,7 @@ function LocationEvidenceList({
                 )}
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                {formatRecordedTime(event.at, timezone)} · ±{event.location.accuracy}m
+                {formatRecordedTime(event.at, timezone, lang)} · ±{event.location.accuracy}m
               </p>
             </div>
           </div>
@@ -1758,12 +1777,12 @@ function LocationEvidenceList({
   );
 }
 
-function toPerson(row: AdminSnapshot, t: Translate, timezone: string): Person {
+function toPerson(row: AdminSnapshot, t: Translate, lang: Language, timezone: string): Person {
   const latest = row.events.at(-1);
   return {
     id: row.user_id,
     name: row.display_name,
-    role: row.role === "admin" ? "Administrator" : "Worker",
+    role: row.role === "admin" ? t("managerRole") : t("builderRole"),
     state: row.state,
     clockInAt: row.clock_in_at,
     clockOutAt: row.clock_out_at,
@@ -1771,7 +1790,7 @@ function toPerson(row: AdminSnapshot, t: Translate, timezone: string): Person {
     projectName: row.project_name,
     events: row.events,
     lastEvent: latest
-      ? `${getActionLabel(latest.type, t)} · ${formatRecordedTime(latest.at, timezone)}`
+      ? `${getActionLabel(latest.type, t)} · ${formatRecordedTime(latest.at, timezone, lang)}`
       : t("stateOffShift"),
   };
 }
@@ -1968,7 +1987,7 @@ function ProjectEditModal({
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Edificio Residencial Los Olivos"
+              placeholder={t("projectNamePlaceholder")}
               className="mt-1.5 h-11 w-full rounded-xl border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
               required
             />
@@ -1982,7 +2001,7 @@ function ProjectEditModal({
                 type="text"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                placeholder="e.g. PRJ-01"
+                placeholder="PRJ-01"
                 className="mt-1.5 h-11 w-full rounded-xl border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             </div>
@@ -2008,7 +2027,7 @@ function ProjectEditModal({
               type="text"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              placeholder="e.g. Av. Principal #450"
+              placeholder={t("siteAddressPlaceholder")}
               className="mt-1.5 h-11 w-full rounded-xl border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           </div>
@@ -2031,19 +2050,19 @@ function ProjectEditModal({
             </div>
             <div className="grid grid-cols-2 gap-2 font-mono text-xs">
               <input
-                aria-label="Latitude"
+                aria-label={t("latitude")}
                 type="number"
                 step="any"
-                placeholder="Latitude"
+                placeholder={t("latitude")}
                 value={latitude}
                 onChange={(e) => setLatitude(e.target.value)}
                 className="h-11 rounded-lg border border-input bg-background px-2"
               />
               <input
-                aria-label="Longitude"
+                aria-label={t("longitude")}
                 type="number"
                 step="any"
-                placeholder="Longitude"
+                placeholder={t("longitude")}
                 value={longitude}
                 onChange={(e) => setLongitude(e.target.value)}
                 className="h-11 rounded-lg border border-input bg-background px-2"
@@ -2481,7 +2500,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
     setLoading(true);
     try {
       const members = await loadAdminToday();
-      setPeople(members.map((m) => toPerson(m, t, user.timezone)));
+      setPeople(members.map((m) => toPerson(m, t, lang, user.timezone)));
       setUpdatedAt(new Date());
     } catch (caught) {
       setMessage(messageFrom(caught, t("teamLoadFailed"), lang));
@@ -2700,20 +2719,20 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
   const exportExcel = () => {
     const wb = XLSX.utils.book_new();
     const rows = historyRecords.map((r) => ({
-      "Date": r.work_date,
-      "Worker": r.display_name,
-      "Project / Site": r.project_name || t("generalWork"),
-      "Status": r.state,
-      "Clock In": r.clock_in_at ? formatRecordedTime(r.clock_in_at, user.timezone) : "",
-      "Clock Out": r.clock_out_at ? formatRecordedTime(r.clock_out_at, user.timezone) : t("inProgress"),
-      "Break (Hours)": (r.break_minutes / 60).toFixed(2),
-      "Net Hours Worked": (r.net_minutes / 60).toFixed(2),
-      "Duration": formatMinutes(r.net_minutes),
+      [t("colDate")]: r.work_date,
+      [t("colWorker")]: r.display_name,
+      [t("colProject")]: r.project_name || t("generalWork"),
+      [t("colStatus")]: recordStateLabel(r.state, t),
+      [t("colClockIn")]: r.clock_in_at ? formatRecordedTime(r.clock_in_at, user.timezone, lang) : "",
+      [t("colClockOut")]: r.clock_out_at ? formatRecordedTime(r.clock_out_at, user.timezone, lang) : t("inProgress"),
+      [t("breakHours")]: (r.break_minutes / 60).toFixed(2),
+      [t("colNetHours")]: (r.net_minutes / 60).toFixed(2),
+      [t("colDuration")]: formatMinutes(r.net_minutes),
     }));
 
     const ws = XLSX.utils.json_to_sheet(rows);
-    XLSX.utils.book_append_sheet(wb, ws, "Shifts History");
-    XLSX.writeFile(wb, `FieldHours_Report_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    XLSX.utils.book_append_sheet(wb, ws, t("historyTabShort"));
+    XLSX.writeFile(wb, `FieldHours_${t("historyTabShort")}_${new Date().toISOString().slice(0, 10)}.xlsx`);
   };
 
   return (
@@ -2734,7 +2753,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
           />
           <div className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex">
             <span className="h-2 w-2 rounded-full bg-success" />
-            {updatedAt ? `${t("liveStatus")} ${updatedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : `${t("loading")}…`}
+            {updatedAt ? `${t("liveStatus")} ${updatedAt.toLocaleTimeString(locales[lang], { hour: "2-digit", minute: "2-digit" })}` : `${t("loading")}…`}
           </div>
         </div>
 
@@ -2750,7 +2769,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
         {viewMode === "access" && (
           <>
         <section className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-7">
-          <p className="label-eyebrow">Field Hours · Accounts</p>
+          <p className="label-eyebrow">Field Hours · {t("accounts")}</p>
           <h1 className="mt-1 text-2xl font-semibold">{t("teamAccessTitle")}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{t("teamAccessHelp")}</p>
         </section>
@@ -2784,7 +2803,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                 <QRCodeSVG value={inviteLink} size={210} level="M" includeMargin />
               </div>
               <p className="mt-3 text-center text-xs text-muted-foreground">
-                Expires {new Date(invite.expiresAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                {t("expiresAt")} {new Date(invite.expiresAt).toLocaleTimeString(locales[lang], { hour: "2-digit", minute: "2-digit" })}
               </p>
               <button type="button" aria-label={t("copyLink")} onClick={() => void copyInvite()} className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border py-3 text-sm font-semibold hover:bg-muted">
                 <Copy className="h-4 w-4" aria-hidden="true" /> {t("copyLink")}
@@ -2808,9 +2827,9 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
           <section className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-7" aria-labelledby="google-requests-title">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="label-eyebrow">Account access</p>
-                <h2 id="google-requests-title" className="mt-1 text-lg font-semibold">Google sign-in requests</h2>
-                <p className="mt-2 text-sm text-muted-foreground">Approve a new worker or link Google to an existing account.</p>
+                <p className="label-eyebrow">{t("accountAccess")}</p>
+                <h2 id="google-requests-title" className="mt-1 text-lg font-semibold">{t("googleRequestsTitle")}</h2>
+                <p className="mt-2 text-sm text-muted-foreground">{t("googleRequestsHelp")}</p>
               </div>
               <ShieldCheck className="h-5 w-5 text-brand" />
             </div>
@@ -2821,8 +2840,8 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                     <p className="truncate text-sm font-semibold">{request.displayName}</p>
                     <p className="truncate text-xs text-muted-foreground">{request.email}</p>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {request.requestType === "migration" ? "Link to existing account" : "New worker access"}
-                      {request.requestedAt ? ` · ${new Date(request.requestedAt).toLocaleString()}` : ""}
+                      {googleRequestLabel(request.requestType, t)}
+                      {request.requestedAt ? ` · ${new Date(request.requestedAt).toLocaleString(locales[lang])}` : ""}
                     </p>
                   </div>
                   <div className="flex w-full shrink-0 gap-2 sm:w-auto">
@@ -2832,7 +2851,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                       onClick={() => void reviewGoogleRequest(request, "reject")}
                       className="min-h-11 flex-1 rounded-xl border border-border px-3 py-2 text-xs font-semibold text-muted-foreground hover:bg-muted disabled:opacity-60"
                     >
-                      Reject
+                      {t("reject")}
                     </button>
                     <button
                       type="button"
@@ -2840,7 +2859,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                       onClick={() => void reviewGoogleRequest(request, "approve")}
                       className="min-h-11 flex-1 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
                     >
-                      {reviewingGoogleRequest === request.id ? "Saving…" : "Approve"}
+                      {reviewingGoogleRequest === request.id ? t("saving") : t("approve")}
                     </button>
                   </div>
                 </div>
@@ -2853,9 +2872,9 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
           <section className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-7" aria-labelledby="password-reset-title">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="label-eyebrow">Account recovery</p>
-                <h2 id="password-reset-title" className="mt-1 text-lg font-semibold">Password reset requests</h2>
-                <p className="mt-2 text-sm text-muted-foreground">Generate a one-time link and share it privately with the worker.</p>
+                <p className="label-eyebrow">{t("accountRecovery")}</p>
+                <h2 id="password-reset-title" className="mt-1 text-lg font-semibold">{t("resetRequestsTitle")}</h2>
+                <p className="mt-2 text-sm text-muted-foreground">{t("resetRequestsHelp")}</p>
               </div>
               <ShieldCheck className="h-5 w-5 text-brand" />
             </div>
@@ -2866,7 +2885,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold">{request.displayName}</p>
                       <p className="truncate text-xs text-muted-foreground">{request.email}</p>
-                      <p className="mt-1 text-xs text-muted-foreground">{request.requestedAt ? new Date(request.requestedAt).toLocaleString() : ""}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">{request.requestedAt ? new Date(request.requestedAt).toLocaleString(locales[lang]) : ""}</p>
                     </div>
                     <div className="flex w-full shrink-0 gap-2 sm:w-auto">
                       <button
@@ -2875,7 +2894,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                         onClick={() => void rejectPasswordResetRequest(request)}
                         className="min-h-11 flex-1 rounded-xl border border-border px-3 py-2 text-xs font-semibold text-muted-foreground hover:bg-muted disabled:opacity-60"
                       >
-                        {rejectingPasswordReset === request.id ? "Rejecting…" : "Reject"}
+                        {rejectingPasswordReset === request.id ? t("saving") : t("reject")}
                       </button>
                       <button
                         type="button"
@@ -2883,7 +2902,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                         onClick={() => void generatePasswordResetLink(request)}
                         className="min-h-11 flex-1 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
                       >
-                        {issuingPasswordReset === request.id ? "Generating…" : "Generate link"}
+                        {issuingPasswordReset === request.id ? t("creatingInvitation") : t("generateLink")}
                       </button>
                     </div>
                   </div>
@@ -2892,10 +2911,10 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
             )}
             {passwordResetLink && (
               <div className="mt-5 rounded-2xl border border-brand/30 bg-brand/10 p-4">
-                <p className="text-xs font-semibold text-foreground">One-time reset link</p>
+                <p className="text-xs font-semibold text-foreground">{t("resetLinkLabel")}</p>
                 <div className="mt-2 flex flex-col gap-2 sm:flex-row">
                   <input readOnly value={passwordResetLink} className="min-h-11 min-w-0 flex-1 rounded-xl border border-input bg-background px-3 py-2 text-xs" />
-                  <button type="button" onClick={() => void copyPasswordResetLink()} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-background px-3 py-2 text-xs font-semibold hover:bg-muted"><Copy className="h-3.5 w-3.5" aria-hidden="true" /> Copy link</button>
+                  <button type="button" onClick={() => void copyPasswordResetLink()} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-background px-3 py-2 text-xs font-semibold hover:bg-muted"><Copy className="h-3.5 w-3.5" aria-hidden="true" /> {t("copyLink")}</button>
                 </div>
               </div>
             )}
@@ -2911,35 +2930,35 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
         >
           <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 marker:content-none md:hidden">
             <span>
-              <span className="label-eyebrow block">Audit trail</span>
-              <span className="mt-1 block text-base font-semibold">Request history · {requestHistory.length}</span>
+              <span className="label-eyebrow block">{t("auditTrail")}</span>
+              <span className="mt-1 block text-base font-semibold">{t("requestHistory")} · {requestHistory.length}</span>
             </span>
             <ChevronDown className="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
           </summary>
           <div className="border-t border-border p-5 md:border-0 md:p-7">
           <div className="hidden items-start justify-between gap-4 md:flex">
             <div>
-              <p className="label-eyebrow">Audit trail</p>
-              <h2 id="request-history-title" className="mt-1 text-lg font-semibold">Request history</h2>
-              <p className="mt-2 text-sm text-muted-foreground">Reviewed Google access, migrations and password reset requests.</p>
+              <p className="label-eyebrow">{t("auditTrail")}</p>
+              <h2 id="request-history-title" className="mt-1 text-lg font-semibold">{t("requestHistory")}</h2>
+              <p className="mt-2 text-sm text-muted-foreground">{t("requestHistoryHelp")}</p>
             </div>
             <button
               type="button"
-              aria-label="Refresh request history"
+              aria-label={`${t("refresh")}: ${t("requestHistory")}`}
               onClick={() => void refreshRequestHistory()}
               className="min-h-11 rounded-xl border border-border px-3 py-2 text-xs font-semibold hover:bg-muted"
             >
-              Refresh
+              {t("refresh")}
             </button>
           </div>
           <div className="flex justify-end md:hidden">
             <button
               type="button"
-              aria-label="Refresh request history"
+              aria-label={`${t("refresh")}: ${t("requestHistory")}`}
               onClick={() => void refreshRequestHistory()}
               className="min-h-11 rounded-xl border border-border px-3 py-2 text-xs font-semibold hover:bg-muted"
             >
-              Refresh
+              {t("refresh")}
             </button>
           </div>
           <div className="mt-5 space-y-3 md:hidden">
@@ -2947,61 +2966,61 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
               <article key={`${item.category}-${item.id}`} className="rounded-2xl border border-border bg-background p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold">{item.category === "google" ? `Google · ${item.requestType}` : "Password reset"}</p>
+                    <p className="text-xs font-semibold">{item.category === "google" ? `Google · ${googleRequestLabel(item.requestType, t)}` : t("resetPassword")}</p>
                     <p className="mt-2 truncate text-sm font-semibold">{item.displayName}</p>
                     <p className="truncate text-xs text-muted-foreground">{item.email}</p>
                   </div>
-                  <span className="shrink-0 rounded-full bg-muted px-2 py-1 text-xs font-semibold capitalize">{item.status}</span>
+                  <span className="shrink-0 rounded-full bg-muted px-2 py-1 text-xs font-semibold">{requestStatusLabel(item.status, t)}</span>
                 </div>
                 <dl className="mt-4 grid gap-3 border-t border-border pt-4 text-xs">
                   <div>
-                    <dt className="text-muted-foreground">Requested</dt>
-                    <dd className="mt-1 font-medium">{new Date(item.requestedAt).toLocaleString()}</dd>
+                    <dt className="text-muted-foreground">{t("colRequested")}</dt>
+                    <dd className="mt-1 font-medium">{new Date(item.requestedAt).toLocaleString(locales[lang])}</dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground">Reviewed by</dt>
-                    <dd className="mt-1 font-medium">{item.reviewerName ?? "—"}{item.reviewedAt ? ` · ${new Date(item.reviewedAt).toLocaleString()}` : ""}</dd>
+                    <dt className="text-muted-foreground">{t("colReviewedBy")}</dt>
+                    <dd className="mt-1 font-medium">{item.reviewerName ?? "—"}{item.reviewedAt ? ` · ${new Date(item.reviewedAt).toLocaleString(locales[lang])}` : ""}</dd>
                   </div>
                   {item.reason && (
                     <div>
-                      <dt className="text-muted-foreground">Reason</dt>
-                      <dd className="mt-1 font-medium">{item.reason}</dd>
+                      <dt className="text-muted-foreground">{t("adminAdjustedReason")}</dt>
+                      <dd className="mt-1 font-medium">{serverText(item.reason, lang)}</dd>
                     </div>
                   )}
                 </dl>
               </article>
             ))}
-            {!requestHistoryLoading && requestHistory.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">No reviewed requests yet.</p>}
-            {requestHistoryLoading && <p className="py-6 text-center text-sm text-muted-foreground">Loading history…</p>}
+            {!requestHistoryLoading && requestHistory.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">{t("noRequestHistory")}</p>}
+            {requestHistoryLoading && <p className="py-6 text-center text-sm text-muted-foreground">{t("loading")}…</p>}
           </div>
           <div className="mt-5 hidden overflow-x-auto rounded-2xl border border-border md:block">
             <table className="w-full min-w-[720px] text-left text-xs">
               <thead className="border-b border-border bg-muted/40 text-muted-foreground">
                 <tr>
-                  <th className="px-4 py-3 font-semibold">Type</th>
-                  <th className="px-4 py-3 font-semibold">User</th>
-                  <th className="px-4 py-3 font-semibold">Status</th>
-                  <th className="px-4 py-3 font-semibold">Requested</th>
-                  <th className="px-4 py-3 font-semibold">Reviewed by</th>
-                  <th className="px-4 py-3 font-semibold">Reason</th>
+                  <th className="px-4 py-3 font-semibold">{t("colType")}</th>
+                  <th className="px-4 py-3 font-semibold">{t("colUser")}</th>
+                  <th className="px-4 py-3 font-semibold">{t("colStatus")}</th>
+                  <th className="px-4 py-3 font-semibold">{t("colRequested")}</th>
+                  <th className="px-4 py-3 font-semibold">{t("colReviewedBy")}</th>
+                  <th className="px-4 py-3 font-semibold">{t("adminAdjustedReason")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {requestHistory.map((item) => (
                   <tr key={`${item.category}-${item.id}`}>
-                    <td className="px-4 py-3 font-semibold">{item.category === "google" ? `Google · ${item.requestType}` : "Password reset"}</td>
+                    <td className="px-4 py-3 font-semibold">{item.category === "google" ? `Google · ${googleRequestLabel(item.requestType, t)}` : t("resetPassword")}</td>
                     <td className="px-4 py-3"><p className="font-semibold">{item.displayName}</p><p className="text-muted-foreground">{item.email}</p></td>
-                    <td className="px-4 py-3"><span className="rounded-full bg-muted px-2 py-1 font-semibold capitalize">{item.status}</span></td>
-                    <td className="px-4 py-3 whitespace-nowrap">{new Date(item.requestedAt).toLocaleString()}</td>
-                    <td className="px-4 py-3">{item.reviewerName ?? "—"}{item.reviewedAt ? <p className="text-muted-foreground">{new Date(item.reviewedAt).toLocaleString()}</p> : null}</td>
-                    <td className="max-w-[220px] px-4 py-3 text-muted-foreground">{item.reason || "—"}</td>
+                    <td className="px-4 py-3"><span className="rounded-full bg-muted px-2 py-1 font-semibold">{requestStatusLabel(item.status, t)}</span></td>
+                    <td className="px-4 py-3 whitespace-nowrap">{new Date(item.requestedAt).toLocaleString(locales[lang])}</td>
+                    <td className="px-4 py-3">{item.reviewerName ?? "—"}{item.reviewedAt ? <p className="text-muted-foreground">{new Date(item.reviewedAt).toLocaleString(locales[lang])}</p> : null}</td>
+                    <td className="max-w-[220px] px-4 py-3 text-muted-foreground">{item.reason ? serverText(item.reason, lang) : "—"}</td>
                   </tr>
                 ))}
                 {!requestHistoryLoading && requestHistory.length === 0 && (
-                  <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">No reviewed requests yet.</td></tr>
+                  <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">{t("noRequestHistory")}</td></tr>
                 )}
                 {requestHistoryLoading && (
-                  <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">Loading history…</td></tr>
+                  <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">{t("loading")}…</td></tr>
                 )}
               </tbody>
             </table>
@@ -3018,7 +3037,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
             {/* Today's Metrics Banner */}
             <section className="relative flex flex-col justify-between gap-5 rounded-3xl border border-border bg-card p-5 shadow-sm sm:flex-row sm:items-end sm:p-7">
               <div className={pendingAccessCount > 0 ? "pr-14 sm:pr-0" : undefined}>
-                <p className="label-eyebrow">Field Hours · Live</p>
+                <p className="label-eyebrow">Field Hours · {t("todayTabShort")}</p>
                 <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{t("adminGreeting")}, {user.displayName.split(" ")[0]}.</h1>
                 <p className="mt-2 text-sm text-muted-foreground">{t("adminSubtitle")}</p>
               </div>
@@ -3050,7 +3069,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                     <p className="label-eyebrow">{t("todayTab")}</p>
                     <h2 className="mt-1 text-lg font-semibold">{t("todaysTeam")}</h2>
                   </div>
-                  <button type="button" onClick={() => void refreshToday()} className="flex min-h-11 min-w-11 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted" aria-label="Refresh team">
+                  <button type="button" onClick={() => void refreshToday()} className="flex min-h-11 min-w-11 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted" aria-label={`${t("refresh")}: ${t("todaysTeam")}`}>
                     {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Activity className="h-4 w-4" />}
                   </button>
                 </div>
@@ -3081,7 +3100,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                             {stateCopy(person.state, t).label}
                           </p>
                         </div>
-                        <button type="button" onClick={() => void handleOpenPersonDetails(person)} className="min-h-11 rounded-xl border border-border px-3 py-2 text-xs font-semibold hover:bg-muted" aria-label={`View details for ${person.name}`}>
+                        <button type="button" onClick={() => void handleOpenPersonDetails(person)} className="min-h-11 rounded-xl border border-border px-3 py-2 text-xs font-semibold hover:bg-muted" aria-label={`${t("details")}: ${person.name}`}>
                           {t("details")}
                         </button>
                       </div>
@@ -3247,7 +3266,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                               : record.state === "on_break"
                                 ? "bg-warning/15 text-foreground"
                                 : "bg-muted text-muted-foreground"
-                        }`}>{record.state}</span>
+                        }`}>{recordStateLabel(record.state, t)}</span>
                       </div>
                     </div>
                     <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-border pt-4 text-xs">
@@ -3261,11 +3280,11 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                       </div>
                       <div>
                         <dt className="text-muted-foreground">{t("colClockIn")}</dt>
-                        <dd className="mt-1 font-mono font-medium">{formatRecordedTime(record.clock_in_at, user.timezone)}</dd>
+                        <dd className="mt-1 font-mono font-medium">{formatRecordedTime(record.clock_in_at, user.timezone, lang)}</dd>
                       </div>
                       <div>
                         <dt className="text-muted-foreground">{t("colClockOut")}</dt>
-                        <dd className="mt-1 font-mono font-medium">{record.clock_out_at ? formatRecordedTime(record.clock_out_at, user.timezone) : t("inProgress")}</dd>
+                        <dd className="mt-1 font-mono font-medium">{record.clock_out_at ? formatRecordedTime(record.clock_out_at, user.timezone, lang) : t("inProgress")}</dd>
                       </div>
                     </dl>
                     <div className="mt-4 grid grid-cols-2 gap-2">
@@ -3278,7 +3297,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                               setPhotoModal({
                                 photo: event.photo,
                                 title: `${record.display_name} — ${t("takeSelfieTitle")}`,
-                                subtitle: `${record.work_date} ${formatRecordedTime(record.clock_in_at, user.timezone)}`,
+                                subtitle: `${record.work_date} ${formatRecordedTime(record.clock_in_at, user.timezone, lang)}`,
                               });
                             }
                           }}
@@ -3358,10 +3377,10 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                           {r.project_name || t("generalWork")}
                         </td>
                         <td className="px-6 py-4 font-mono text-xs">
-                          {formatRecordedTime(r.clock_in_at, user.timezone)}
+                          {formatRecordedTime(r.clock_in_at, user.timezone, lang)}
                         </td>
                         <td className="px-6 py-4 font-mono text-xs">
-                          {r.clock_out_at ? formatRecordedTime(r.clock_out_at, user.timezone) : t("inProgress")}
+                          {r.clock_out_at ? formatRecordedTime(r.clock_out_at, user.timezone, lang) : t("inProgress")}
                         </td>
                         <td className="px-6 py-4 font-mono text-xs text-muted-foreground">
                           {r.break_minutes > 0 ? formatMinutes(r.break_minutes) : "—"}
@@ -3379,7 +3398,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                                   ? "bg-warning/15 text-foreground"
                                   : "bg-muted text-muted-foreground"
                           }`}>
-                            {r.state}
+                            {recordStateLabel(r.state, t)}
                           </span>
                         </td>
                         <td className="px-6 py-4 text-right">
@@ -3393,7 +3412,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                                     setPhotoModal({
                                       photo: ev.photo,
                                       title: `${r.display_name} — ${t("takeSelfieTitle")}`,
-                                      subtitle: `${r.work_date} ${formatRecordedTime(r.clock_in_at, user.timezone)}`,
+                                      subtitle: `${r.work_date} ${formatRecordedTime(r.clock_in_at, user.timezone, lang)}`,
                                     });
                                   }
                                 }}
@@ -3548,7 +3567,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                     {t("todayTab")}: {stateCopy(selectedPerson.state, t).label} · {formatWorkedDuration(selectedPerson.events, selectedPerson.state, now)}
                   </p>
                 </div>
-                <button type="button" onClick={closeWorkerDetails} className="flex min-h-11 min-w-11 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted" aria-label="Close worker details">
+                <button type="button" onClick={closeWorkerDetails} className="flex min-h-11 min-w-11 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted" aria-label={t("close")}>
                   <X className="h-5 w-5" />
                 </button>
               </div>
@@ -3563,7 +3582,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                     setPhotoModal({
                       photo,
                       title: `${selectedPerson.name} — ${getActionLabel(ev.type, t)}`,
-                      subtitle: formatRecordedDateTime(ev.at, user.timezone),
+                      subtitle: formatRecordedDateTime(ev.at, user.timezone, lang),
                     })
                   }
                 />
@@ -3592,7 +3611,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                           <p className="shrink-0 font-mono text-sm font-bold">{formatMinutes(shift.net_minutes)}</p>
                         </div>
                         <p className="mt-3 text-xs text-muted-foreground">
-                          {formatRecordedTime(shift.clock_in_at, user.timezone)} – {shift.clock_out_at ? formatRecordedTime(shift.clock_out_at, user.timezone) : t("inProgress")}
+                          {formatRecordedTime(shift.clock_in_at, user.timezone, lang)} – {shift.clock_out_at ? formatRecordedTime(shift.clock_out_at, user.timezone, lang) : t("inProgress")}
                           {shift.break_minutes > 0 ? ` · ${t("colBreak")}: ${formatMinutes(shift.break_minutes)}` : ""}
                         </p>
                         <button
@@ -3641,10 +3660,10 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                           <td className="px-4 py-2.5 font-medium">{s.work_date}</td>
                           <td className="px-4 py-2.5 text-muted-foreground">{s.project_name || t("generalWork")}</td>
                           <td className="px-4 py-2.5 font-mono">
-                            {formatRecordedTime(s.clock_in_at, user.timezone)}
+                            {formatRecordedTime(s.clock_in_at, user.timezone, lang)}
                           </td>
                           <td className="px-4 py-2.5 font-mono">
-                            {s.clock_out_at ? formatRecordedTime(s.clock_out_at, user.timezone) : t("inProgress")}
+                            {s.clock_out_at ? formatRecordedTime(s.clock_out_at, user.timezone, lang) : t("inProgress")}
                           </td>
                           <td className="px-4 py-2.5 font-mono text-muted-foreground">
                             {s.break_minutes > 0 ? formatMinutes(s.break_minutes) : "—"}
