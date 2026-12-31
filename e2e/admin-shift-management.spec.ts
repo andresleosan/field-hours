@@ -19,7 +19,8 @@ test("admin creates a complete workday with a required employee-visible descript
   await dialog.getByRole("combobox", { name: "Project / Site (optional)" }).selectOption("project-1");
   const description = dialog.getByRole("textbox", { name: "Workday description *" });
   await expect(description).toHaveAttribute("required", "");
-  await description.fill("Approved paper timesheet for site work.");
+  // The server refuses line breaks, so the app sends the text in one line.
+  await description.fill("Approved paper timesheet\nfor site work.");
   await dialog.getByLabel("Break hours", { exact: true }).fill("1");
   await dialog.getByLabel("Break minutes", { exact: true }).fill("15");
   await dialog.getByRole("button", { name: "Save Workday" }).click();

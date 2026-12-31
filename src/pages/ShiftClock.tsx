@@ -179,6 +179,11 @@ function getActionLabel(action: ShiftAction, t: Translate): string {
   }
 }
 
+/** The server refuses line breaks in reasons and descriptions. */
+function oneLine(text: string): string {
+  return text.trim().replace(/\s+/g, " ");
+}
+
 function locationLink(location: LocationEvidence): string {
   return `https://www.openstreetmap.org/?mlat=${location.latitude}&mlon=${location.longitude}#map=16/${location.latitude}/${location.longitude}`;
 }
@@ -1786,7 +1791,7 @@ function WorkerProjectModal({
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     const trimmedName = name.trim();
-    const trimmedDescription = description.trim();
+    const trimmedDescription = oneLine(description);
     if (trimmedName.length < 2) {
       setError(t("projectNameMin"));
       return;
@@ -2159,7 +2164,7 @@ function CreateAdminShiftModal({
         projectId: projectId || undefined,
         clockInAt,
         clockOutAt,
-        description: description.trim(),
+        description: oneLine(description),
       });
       onSaved();
       onClose();
@@ -2324,7 +2329,7 @@ function AdjustShiftModal({
         ...(clockOutAt ? { breakMinutes, clockOutAt } : {}),
         shiftId: shift.id,
         clockInAt,
-        reason: reason.trim(),
+        reason: oneLine(reason),
       });
       onSaved();
       onClose();
