@@ -66,6 +66,49 @@ test("worker creates a project, takes multiple breaks and completes two shifts w
   expect(hasPageOverflow).toBe(false);
 });
 
+test("worked today keeps the finished shifts of the day and adds the open one", async ({ context, page }) => {
+  // The mocked shifts run from 09:00 to 09:15 and from 09:25 to 09:40.
+  await page.clock.setFixedTime(new Date("2026-08-25T11:30:00.000Z"));
+  // Write down every figure that the screen shows, to notice one that only flashes.
+  await page.addInitScript(() => {
+    const seen: string[] = [];
+    Object.assign(window, { __workedToday: seen });
+    new MutationObserver(() => {
+      const label = [...document.querySelectorAll("p")].find((item) => item.textContent === "Worked today");
+      const figure = label?.nextElementSibling?.textContent;
+      if (figure && figure !== seen.at(-1)) seen.push(figure);
+    }).observe(document, { subtree: true, childList: true, characterData: true });
+  });
+  const seen = () => page.evaluate(() => (window as typeof window & { __workedToday: string[] }).__workedToday);
+  await installWorkerApi(context);
+  // The history always answers later than the shift.
+  await page.route("**/api/worker/shifts/history", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await route.fallback();
+  });
+  const finishShift = async () => {
+    await page.getByRole("button", { name: "Finish shift" }).click();
+    await page.getByRole("button", { name: "Confirm finish" }).click();
+    await expect(page.getByRole("button", { name: "Clock in" })).toBeEnabled();
+  };
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Clock in" }).click();
+  await expect.poll(seen).toEqual(["0h 00m", "2h 30m"]);
+  await finishShift();
+  await expect.poll(seen).toEqual(["0h 00m", "2h 30m", "0h 15m"]);
+
+  await page.getByRole("button", { name: "Clock in" }).click();
+  await expect.poll(seen).toEqual(["0h 00m", "2h 30m", "0h 15m", "2h 20m"]);
+  await page.getByRole("button", { name: "History & Reports", exact: true }).filter({ visible: true }).click();
+  await page.getByRole("button", { name: /Working\s*2h 20m/ }).click();
+  await finishShift();
+  await expect.poll(seen).toEqual(["0h 00m", "2h 30m", "0h 15m", "2h 20m", "0h 30m"]);
+
+  await page.reload();
+  await expect.poll(seen).toEqual(["0h 30m"]);
+});
+
 test("client fails closed when the CSRF cookie is missing", async ({ context, page }) => {
   const api = await installWorkerApi(context);
   await context.clearCookies();

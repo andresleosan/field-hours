@@ -89,6 +89,7 @@ import {
   saveWorkerPayrollProfile,
   completePasswordReset,
   startGoogleSignIn,
+  workedTodayMinutes,
   type AdminSnapshot,
   type GoogleAuthRequest,
   type PasswordResetRequest,
@@ -879,6 +880,8 @@ function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => v
   const [workerSection, setWorkerSectionParam] = useSectionParam(WORKER_SECTIONS, "today");
   const shortMobileViewport = useMediaQuery("(max-width: 767px) and (max-height: 650px)");
   const [shift, setShift] = useState<ShiftSnapshot>(emptyShift);
+  // Shifts finished on this screen: they count as worked today before the history brings them.
+  const [finishedShifts, setFinishedShifts] = useState<ShiftSnapshot[]>([]);
   const [payrollSummary, setPayrollSummary] = useState<WorkerPayrollSummary | null>(null);
   const [payrollProfile, setPayrollProfile] = useState<WorkerPayrollProfile | null>(null);
   const [payrollProfileLoading, setPayrollProfileLoading] = useState(true);
@@ -905,6 +908,10 @@ function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => v
   };
 
   const loadData = useCallback(async () => {
+    const historyRequest = loadWorkerHistory().then(setHistory).catch(() => {
+      // Non-fatal
+    });
+
     try {
       const currentShift = await loadWorkerShift();
       setShift(currentShift);
@@ -913,9 +920,10 @@ function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => v
       }
     } catch (caught) {
       setMessage(messageFrom(caught, "We could not load your shift."));
-    } finally {
-      setLoading(false);
     }
+    // "Worked today" needs both answers before it is shown for the first time.
+    await historyRequest;
+    setLoading(false);
 
     try {
       const projs = await loadProjects();
@@ -926,13 +934,6 @@ function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => v
       }
     } catch {
       // Non-fatal if projects endpoint is still deploying
-    }
-
-    try {
-      const pastShifts = await loadWorkerHistory();
-      setHistory(pastShifts);
-    } catch {
-      // Non-fatal
     }
 
     try {
@@ -998,6 +999,11 @@ function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => v
     return () => window.clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    // A shift made offline has no id yet: it is kept once the server confirms it.
+    if (shift.state === "complete" && shift.id !== emptyShift.id) setFinishedShifts((current) => [...current, shift]);
+  }, [shift]);
+
   const copy = stateCopy(shift.state, t);
   const action = shift.state === "off_shift"
     ? "clock_in"
@@ -1006,7 +1012,7 @@ function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => v
       : shift.state === "on_break"
         ? "end_break"
         : null;
-  const duration = formatWorkedDuration(shift.events, shift.state, now);
+  const duration = formatMinutes(workedTodayMinutes(history, [...finishedShifts, shift], user.timezone, now));
   const pinClockIn = shortMobileViewport && workerSection === "today" && action === "clock_in";
 
   const selectedProject = useMemo(() => {
@@ -1068,6 +1074,8 @@ function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => v
       }
 
       const updated = await runShiftAction(nextAction, location, idempotencyKey, projectToSubmit);
+      // The server only returns the open shift, so the finished one is kept from this answer.
+      if (nextAction === "clock_out") setShift(updated);
       const confirmed = await loadWorkerShift().catch(() => updated);
       setShift(confirmed);
       if (nextAction === "clock_out") {

@@ -1,4 +1,5 @@
 import { backend, type SessionUser } from "./safeClient";
+import { shiftDateTime } from "./shiftDateTime";
 
 export interface PayrollProfile {
   userId: string;
@@ -553,11 +554,7 @@ export function formatRecordedDateTime(
   }
 }
 
-export function formatWorkedDuration(
-  events: ShiftEvent[],
-  state: ShiftState,
-  now = Date.now(),
-): string {
+function workedMinutes(events: ShiftEvent[], state: ShiftState, now: number): number {
   let activeSince: number | null = null;
   let milliseconds = 0;
   // The server closes a shift 24 hours after clock-in; stop the counter there too.
@@ -576,8 +573,40 @@ export function formatWorkedDuration(
   if (state === "working" && activeSince !== null) {
     milliseconds += Math.max(0, now - activeSince);
   }
-  const minutes = Math.floor(milliseconds / 60_000);
-  return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m`;
+  return Math.floor(milliseconds / 60_000);
+}
+
+export function formatWorkedDuration(
+  events: ShiftEvent[],
+  state: ShiftState,
+  now = Date.now(),
+): string {
+  return formatMinutes(workedMinutes(events, state, now));
+}
+
+/** Net minutes of the shifts finished today plus the ones on screen, each shift once. */
+export function workedTodayMinutes(
+  history: ShiftHistoryRecord[],
+  onScreen: ShiftSnapshot[],
+  timezone: string,
+  now = Date.now(),
+): number {
+  const dayOf = (at: string | Date) => shiftDateTime(at, timezone).slice(0, 10);
+  const today = dayOf(new Date(now));
+  const pending = new Map(onScreen.map((shift) => [shift.id, shift]));
+  let minutes = 0;
+  for (const record of history) {
+    if (record.state !== "complete") continue;
+    pending.delete(record.id);
+    if (record.work_date === today) minutes += record.net_minutes;
+  }
+  for (const { events, state } of pending.values()) {
+    const clockIn = events.find((event) => event.type === "clock_in");
+    // An open shift counts whole even if it began yesterday; a finished one belongs to the day it began.
+    if (!clockIn || (state === "complete" && dayOf(clockIn.at) !== today)) continue;
+    minutes += workedMinutes(events, state, now);
+  }
+  return minutes;
 }
 
 export function actionLabel(action: ShiftAction): string {
