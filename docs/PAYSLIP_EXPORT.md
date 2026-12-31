@@ -2,9 +2,9 @@
 
 ## Fuente de verdad
 
-El administrador selecciona un empleado y periodo, introduce una tarifa y confirma ITIS, Social
-Security y `Totals to Date` para el documento. El servidor calcula los importes desde los turnos
-completos del intervalo y devuelve el resultado de
+El administrador solo elige un empleado, un periodo y la fecha de pago. La tarifa y el ITIS salen del
+perfil guardado de ese empleado, y el servidor calcula todos los importes, también Social Security y
+`Totals to Date`, desde los turnos completos (`PAYROLL_CALCULATIONS.md`). El resultado es la respuesta de
 `POST /api/admin/salary-advice`. El navegador no vuelve a calcular bruto, ITIS, Social Security ni neto:
 usa esa respuesta para construir el PDF.
 
@@ -51,20 +51,19 @@ El PDF contiene únicamente datos del documento actual:
 - nombre y dirección del empleador;
 - inicio y fin del periodo, fecha de pago y frecuencia semanal o mensual;
 - `Allowances`: `Basic Hourly Pay`, cantidad de turnos completos, tarifa por hora, horas e importe;
-- `Deductions`: tasa e importe de Income Tax / ITIS e importe de Employee Social Security; en mensual
-  se aplica la selección confirmada de 6% estándar o 0% exento y en semanal se usa el importe confirmado por el operador;
+- `Deductions`: tasa e importe de Income Tax / ITIS y de Employee Social Security, con las reglas del año
+  de pago, en semanal y en mensual;
 - Gross total y Total deductions;
 - número, nombre legal y dirección del empleado;
 - Tax Ref y Social Ref del empleado;
 - bloque `This advice` con Net Pay del periodo actual;
-- bloque `Totals to Date` con Gross Taxable Pay y Tax Paid confirmados e inclusivos del documento actual;
-- advertencia sobre el origen confirmado del Social Security cuando el periodo es semanal.
+- bloque `Totals to Date` con Gross Taxable Pay y Tax Paid, que incluyen el documento actual;
+- aviso de que el ITIS se guardó antes del año de pago, cuando es así.
 
-`Totals to Date` no se deriva de un ledger ni se inventa a partir de datos incompletos. El PDF copia
-`yearToDateGrossTaxablePay` y `yearToDateTaxPaid`, confirmados por el operador e inclusivos del
-documento actual. La respuesta conserva su procedencia en `totalsToDate.source`; también declara el
-origen de la deducción en `deductions.workerSocialSecuritySource` como `calculated_monthly` u
-`operator_confirmed_weekly`.
+`Totals to Date` no sale de un ledger de pagos: el servidor lo calcula con las horas guardadas del año y con
+la tarifa y el ITIS vigentes del perfil. El PDF copia `totalsToDate.grossTaxablePay` y
+`totalsToDate.taxPaid`. La respuesta declara de dónde salen en `totalsToDate.source` y en
+`deductions.workerSocialSecuritySource`: los dos valen `calculated_from_saved_hours`.
 
 ## Campos y afirmaciones excluidos
 
@@ -74,7 +73,6 @@ El PDF no contiene:
 - Business Tax Reference ni Business Social Reference;
 - datos bancarios, `Bacs` o instrucciones de transferencia; el flujo activo no solicita datos bancarios;
 - el campo separado `socialSecurityNumber`; solo usa el `Social Ref` necesario para el formato;
-- acumulados calculados o inferidos por la aplicación;
 - estados `pending_review`, `approved`, `changes_requested` o `Payment ready`;
 - ID de run, firma de aprobación, fecha de aprobación o nota de revisión;
 - afirmaciones de que el salario fue pagado o presentado oficialmente.
@@ -97,13 +95,11 @@ como un documento sensible y no compartirse fuera de los destinatarios autorizad
 - La acción produce un evento de descarga, no un popup.
 - El archivo comienza con la firma `%PDF`, usa el nombre esperado y muestra `ESTIMATE` en cada página.
 - Periodo semanal: lunes a domingo; periodo mensual: primer a último día del mes.
-- En semanal falta `weeklyWorkerSocialSecurity` → el cálculo se rechaza; si está presente, el PDF usa
-  exactamente ese importe sin calcularlo desde una semana aislada.
-- En mensual no se solicita el importe semanal y se aplican 6% estándar o 0% exento, redondeo y SEL mensuales.
+- La petición solo lleva empleado, periodo y fecha de pago: los importes escritos a mano se rechazan.
+- Social Security usa las reglas del año de pago; en 2027, con el mínimo, el redondeo y el tope del mes.
 - ITIS usa el `itisRate` del perfil del empleado seleccionado, confirmado contra su aviso vigente; nunca
   usa una tasa guardada en la configuración del negocio.
-- `yearToDateGrossTaxablePay` y `yearToDateTaxPaid` aparecen exactamente como entradas confirmadas e
-  inclusivas del documento; no se derivan.
+- `Totals to Date` aparece exactamente como lo devuelve el servidor e incluye el documento actual.
 - Importes exactos a dos decimales y `gross - deductions = net`.
 - El texto requerido está presente y los campos excluidos no aparecen.
 - Identidades largas válidas aparecen completas en una página de continuación; Unicode compatible se

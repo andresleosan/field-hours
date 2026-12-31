@@ -310,7 +310,7 @@ export async function createSalaryAdvicePdf(
   drawText(page, "Net Pay", rightX + 10, lowerTop - 43, 10, bold);
   drawRightText(page, money(advice.netPay), width - margin - 12, lowerTop - 43, 11, bold);
   drawLine(page, rightX + 10, lowerTop - 53, width - margin - 10, lowerTop - 53, 0.8);
-  drawText(page, "Totals to Date (confirmed)", rightX + 10, lowerTop - 70, 8, bold, muted);
+  drawText(page, "Totals to Date", rightX + 10, lowerTop - 70, 8, bold, muted);
   drawText(page, "Gross Taxable Pay", rightX + 10, lowerTop - 91, 9, bold);
   drawRightText(page, money(advice.totalsToDate.grossTaxablePay), width - margin - 12, lowerTop - 91, 9, regular);
   drawText(page, "Tax Paid", rightX + 10, lowerTop - 111, 9, bold);
