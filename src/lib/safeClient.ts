@@ -50,7 +50,7 @@ async function request<T>(
   const contentType = response.headers.get("Content-Type") ?? "";
   const payload = contentType.includes("application/json")
     ? await response.json() as { error?: string; code?: string } & T
-    : null;
+    : undefined;
   if (!response.ok) {
     throw new ApiClientError(
       payload?.error ?? "The service could not complete this request.",
@@ -58,7 +58,8 @@ async function request<T>(
       payload?.code ?? "REQUEST_FAILED",
     );
   }
-  if (payload === null) throw new ApiClientError("The service returned an invalid response.", 502, "INVALID_RESPONSE");
+  // null is a valid JSON answer (e.g. a business that has not saved its details yet).
+  if (payload === undefined) throw new ApiClientError("The service returned an invalid response.", 502, "INVALID_RESPONSE");
   return payload;
 }
 

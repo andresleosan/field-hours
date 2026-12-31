@@ -191,6 +191,27 @@ test("unsaved business identity blocks Salary Advice until the settings write su
   expectCsrfOnWrites(api.calls);
 });
 
+test("a new company opens Salary Advice without an error and sets up its business", async ({ context, page }) => {
+  await installAdminApi(context);
+  // The server answers null until the business details are saved for the first time.
+  await context.route("**/api/admin/payroll-settings", (route) => (
+    route.request().method() === "GET" ? route.fulfill({ contentType: "application/json", body: "null" }) : route.fallback()
+  ));
+  await openSalaryAdvice(page);
+
+  await expect(page.getByRole("article").filter({ hasText: "Worker Test" })).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(1);
+  await expect(page.getByRole("alert")).toContainText("Set the business name and address before calculating.");
+  const calculate = page.getByRole("button", { name: "Calculate and download PDF" });
+  await expect(calculate).toBeDisabled();
+
+  await page.getByRole("textbox", { name: "Business name" }).fill("New Company");
+  await page.getByRole("textbox", { name: "Business address" }).fill("1 New Street");
+  await page.getByRole("button", { name: "Save document details" }).click();
+  await expect(calculate).toBeEnabled();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
 test("only the administrator can update the employee profile hourly rate and ITIS from Salary Advice", async ({ context, page }) => {
   const api = await installAdminApi(context);
   await openSalaryAdvice(page);
