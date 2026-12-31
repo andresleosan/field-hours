@@ -152,7 +152,7 @@ test("lost clock-out response is queued and retried with the same action", async
   await page.getByRole("button", { name: "Finish shift" }).click();
   await page.getByRole("button", { name: "Confirm finish" }).click();
 
-  await expect(page.getByText(/Synced 1 offline action/)).toBeVisible();
+  await expect(page.getByText(/1 action\(s\) synced with the server/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Clock in" })).toBeVisible();
   await expect.poll(() => page.evaluate(() => localStorage.getItem("fh_offline_action_queue"))).toBeNull();
 
@@ -180,6 +180,24 @@ test("a queued action the server refuses is dropped and reported instead of bloc
   await expect(page.getByText(/An offline action was not accepted by the server/)).toBeVisible();
   await expect.poll(() => page.evaluate(() => localStorage.getItem("fh_offline_action_queue"))).toBeNull();
   expectNoExternalRequests(api);
+});
+
+test("messages, also those of the server, are in the chosen language and leave when it changes", async ({ context, page }) => {
+  await installWorkerApi(context, { language: "es", failFirstClockOutNetwork: true, rejectRetriedClockOut: true });
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Marcar Entrada" }).click();
+  await expect(page.getByText("Guardado con una nueva verificación GPS y confirmado por el servidor.")).toBeVisible();
+  await page.getByRole("button", { name: "Finalizar Jornada" }).click();
+  await page.getByRole("button", { name: "Confirmar Salida" }).click();
+  await expect(page.getByRole("status")).toContainText(
+    "El servidor no aceptó una acción hecha sin conexión: El estado del turno cambió. Actualiza e inténtalo de nuevo.",
+  );
+
+  await page.getByRole("button", { name: /menú de cuenta/ }).click();
+  await page.getByRole("button", { name: "PT", exact: true }).filter({ visible: true }).click();
+  await expect(page.getByText("Trabalhado hoje", { exact: true })).toBeVisible();
+  await expect(page.getByRole("status")).toHaveCount(0);
 });
 
 test("worker sees an administrator adjustment notice and the updated payroll labels", async ({ context, page }) => {

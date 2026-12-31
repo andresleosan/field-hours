@@ -47,7 +47,8 @@ import {
 } from "lucide-react";
 import { periodDateRange, shiftDateTime, shiftDateTimeToIso } from "@/lib/shiftDateTime";
 import { ApiClientError, type SessionUser } from "@/lib/safeClient";
-import { useI18n } from "@/lib/useI18n";
+import { messageFrom, serverText } from "@/lib/serverTexts";
+import { useI18n, useMessage } from "@/lib/useI18n";
 import type { Translations } from "@/lib/i18n.constants";
 import { PwaInstallAction } from "@/components/PwaInstallAction";
 import { SalaryAdviceWorkspace } from "@/components/payroll/SalaryAdviceWorkspace";
@@ -186,10 +187,6 @@ function oneLine(text: string): string {
 
 function locationLink(location: LocationEvidence): string {
   return `https://www.openstreetmap.org/?mlat=${location.latitude}&mlon=${location.longitude}#map=16/${location.latitude}/${location.longitude}`;
-}
-
-function messageFrom(error: unknown, fallback: string): string {
-  return error instanceof Error ? error.message : fallback;
 }
 
 function LanguageSwitcher() {
@@ -465,7 +462,7 @@ function PhotoEvidenceModal({
 }
 
 function LoginScreen({ onLogin }: { onLogin: (user: SessionUser) => void }) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const initialToken = invitationFromLocation();
   const googleStatus = new URLSearchParams(window.location.search).get("google");
   const [email, setEmail] = useState("");
@@ -474,15 +471,11 @@ function LoginScreen({ onLogin }: { onLogin: (user: SessionUser) => void }) {
   const [inviteToken, setInviteToken] = useState(initialToken);
   const [showResetRequest, setShowResetRequest] = useState(false);
   const [resetEmail, setResetEmail] = useState("");
-  const [resetMessage, setResetMessage] = useState("");
+  const [resetMessage, setResetMessage] = useMessage("");
   const [resetBusy, setResetBusy] = useState(false);
-  const [error, setError] = useState(
-    googleStatus === "pending"
-      ? "Your Google request is waiting for administrator approval. Try again after it is approved."
-      : googleStatus === "error"
-        ? "Google sign-in could not be completed. Please try again."
-        : "",
-  );
+  const [submitError, setError] = useMessage<string | null>(null);
+  const error = submitError
+    ?? (googleStatus === "pending" ? t("googleApprovalPending") : googleStatus === "error" ? t("googleSignInFailed") : "");
   const [busy, setBusy] = useState(false);
   const [registration, setRegistration] = useState(Boolean(initialToken) || window.location.pathname === "/join");
 
@@ -502,7 +495,7 @@ function LoginScreen({ onLogin }: { onLogin: (user: SessionUser) => void }) {
       window.history.replaceState({}, "", "/");
       onLogin(user);
     } catch (caught) {
-      setError(messageFrom(caught, "We could not sign you in. Check your credentials."));
+      setError(messageFrom(caught, t("signInFailed"), lang));
     } finally {
       setBusy(false);
     }
@@ -514,9 +507,9 @@ function LoginScreen({ onLogin }: { onLogin: (user: SessionUser) => void }) {
     setResetMessage("");
     try {
       await requestPasswordReset(resetEmail);
-      setResetMessage("Solicitud enviada. Un administrador debe generar y compartir contigo un enlace de restablecimiento.");
+      setResetMessage(t("resetRequestSent"));
     } catch (caught) {
-      setResetMessage(messageFrom(caught, "No se pudo solicitar el restablecimiento."));
+      setResetMessage(messageFrom(caught, t("resetRequestFailed"), lang));
     } finally {
       setResetBusy(false);
     }
@@ -716,7 +709,7 @@ function PasswordChangeScreen({
   onCancel: () => void;
   onSignOut: () => void;
 }) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [error, setError] = useState("");
@@ -733,7 +726,7 @@ function PasswordChangeScreen({
     try {
       onChanged(await changePassword(password));
     } catch (caught) {
-      setError(messageFrom(caught, "The password could not be changed."));
+      setError(messageFrom(caught, t("passwordChangeFailed"), lang));
     } finally {
       setBusy(false);
     }
@@ -805,6 +798,7 @@ function PasswordChangeScreen({
 }
 
 function PasswordResetScreen({ token, onDone }: { token: string; onDone: () => void }) {
+  const { lang, t } = useI18n();
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [error, setError] = useState("");
@@ -814,7 +808,7 @@ function PasswordResetScreen({ token, onDone }: { token: string; onDone: () => v
     event.preventDefault();
     setError("");
     if (password !== confirmation) {
-      setError("Las contraseñas no coinciden.");
+      setError(t("passwordsDoNotMatch"));
       return;
     }
     setBusy(true);
@@ -822,7 +816,7 @@ function PasswordResetScreen({ token, onDone }: { token: string; onDone: () => v
       await completePasswordReset(token, password);
       onDone();
     } catch (caught) {
-      setError(messageFrom(caught, "El enlace no es válido o ya expiró."));
+      setError(messageFrom(caught, t("passwordChangeFailed"), lang));
     } finally {
       setBusy(false);
     }
@@ -881,7 +875,9 @@ function PasswordResetScreen({ token, onDone }: { token: string; onDone: () => v
 }
 
 function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => void }) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
+  // Loading and syncing read the language from here, so that changing it does not load everything again.
+  const language = useRef({ lang, t });
   const [workerSection, setWorkerSectionParam] = useSectionParam(WORKER_SECTIONS, "today");
   const shortMobileViewport = useMediaQuery("(max-width: 767px) and (max-height: 650px)");
   const [shift, setShift] = useState<ShiftSnapshot>(emptyShift);
@@ -896,7 +892,7 @@ function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => v
   const [historyLoading, setHistoryLoading] = useState(false);
   const [visibleWorkerHistory, setVisibleWorkerHistory] = useState(LIST_PAGE_SIZE);
   const [busy, setBusy] = useState<ShiftAction | null>(null);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useMessage("");
   const [online, setOnline] = useState(() => navigator.onLine);
   const [pendingQueueCount, setPendingQueueCount] = useState(() => getOfflineQueue().length);
   const [finishRequested, setFinishRequested] = useState(false);
@@ -905,6 +901,10 @@ function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => v
   const [workerProjectDialogOpen, setWorkerProjectDialogOpen] = useState(false);
   const [photoModal, setPhotoModal] = useState<{ photo: string; title: string; subtitle: string } | null>(null);
   const syncInFlight = useRef(false);
+
+  useEffect(() => {
+    language.current = { lang, t };
+  }, [lang, t]);
 
   const selectWorkerSection = (nextSection: WorkerSection) => {
     setMessage("");
@@ -924,7 +924,8 @@ function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => v
         setSelectedProjectId(currentShift.projectId);
       }
     } catch (caught) {
-      setMessage(messageFrom(caught, "We could not load your shift."));
+      const { lang, t } = language.current;
+      setMessage(messageFrom(caught, t("shiftLoadFailed"), lang));
     }
     // "Worked today" needs both answers before it is shown for the first time.
     await historyRequest;
@@ -962,11 +963,12 @@ function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => v
     try {
       const res = await syncOfflineQueue((updated) => setShift(updated));
       setPendingQueueCount(getOfflineQueue().length);
+      const { lang, t } = language.current;
       if (res.rejected.length > 0) {
-        setMessage(`An offline action was not accepted by the server: ${res.rejected.join(" ")}`);
+        setMessage(`${t("offlineActionRejected")} ${res.rejected.map((text) => serverText(text, lang)).join(" ")}`);
         void loadData();
       } else if (res.syncedCount > 0) {
-        setMessage(`✅ Synced ${res.syncedCount} offline action(s) with the server.`);
+        setMessage(`✅ ${res.syncedCount} ${t("syncedSuccess")}`);
         void loadData();
       }
     } finally {
@@ -1027,7 +1029,7 @@ function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => v
   async function act(nextAction: ShiftAction) {
     if (busy) return;
     if (!nextState(shift.state, nextAction)) {
-      setMessage("That action is no longer available. Refresh your shift and try again.");
+      setMessage(t("actionUnavailable"));
       return;
     }
     const tappedAt = new Date().toISOString();
@@ -1043,7 +1045,7 @@ function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => v
       try {
         queueOfflineAction(nextAction, location, idempotencyKey, projectId, tappedAt);
       } catch {
-        setMessage("The network request failed and this device could not preserve the action. Keep this screen open and try again.");
+        setMessage(t("actionNotKept"));
         return false;
       }
       setPendingQueueCount(getOfflineQueue().length);
@@ -1061,7 +1063,7 @@ function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => v
         events: [...previous.events, newEvent],
       }));
       if (nextAction === "clock_out") setFinishRequested(false);
-      setMessage("Saved on this device and pending server confirmation. It will retry automatically while this screen is open.");
+      setMessage(t("actionQueued"));
       return true;
     };
 
@@ -1087,12 +1089,12 @@ function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => v
         setFinishRequested(false);
         void loadData();
       }
-      setMessage("Saved with a fresh GPS check and confirmed by the server.");
+      setMessage(t("actionSaved"));
     } catch (caught) {
       if (fallback && (!online || caught instanceof TypeError)) {
         queueForServerConfirmation(fallback);
       } else {
-        setMessage(messageFrom(caught, "We could not save that action."));
+        setMessage(messageFrom(caught, t("actionFailed"), lang));
       }
     } finally {
       setBusy(null);
@@ -1485,10 +1487,10 @@ function WorkerPayrollProfileForm({
   loading: boolean;
   onSaved: (profile: WorkerPayrollProfile) => void;
 }) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const [form, setForm] = useState(() => payrollFormFromProfile(profile));
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useMessage("");
 
   useEffect(() => {
     setForm(payrollFormFromProfile(profile));
@@ -1522,7 +1524,7 @@ function WorkerPayrollProfileForm({
       }));
       onSaved(saved);
     } catch (caught) {
-      setError(messageFrom(caught, t("payrollProfileSaveError")));
+      setError(messageFrom(caught, t("payrollProfileSaveError"), lang));
     } finally {
       setBusy(false);
     }
@@ -1781,7 +1783,7 @@ function WorkerProjectModal({
   onClose: () => void;
   onCreated: (input: { name: string; description: string }) => Promise<void>;
 }) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [busy, setBusy] = useState(false);
@@ -1805,7 +1807,7 @@ function WorkerProjectModal({
     try {
       await onCreated({ name: trimmedName, description: trimmedDescription });
     } catch (caught) {
-      setError(messageFrom(caught, "Could not create project."));
+      setError(messageFrom(caught, t("projectCreateFailed"), lang));
     } finally {
       setBusy(false);
     }
@@ -1881,7 +1883,7 @@ function ProjectEditModal({
   onClose: () => void;
   onSaved: () => void;
 }) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const [name, setName] = useState(project?.name || "");
   const [code, setCode] = useState(project?.code || "");
   const [address, setAddress] = useState(project?.address || "");
@@ -1902,7 +1904,7 @@ function ProjectEditModal({
       setLatitude(loc.latitude.toString());
       setLongitude(loc.longitude.toString());
     } catch (caught) {
-      setError(messageFrom(caught, "Could not capture device location."));
+      setError(messageFrom(caught, t("locationFailed"), lang));
     } finally {
       setGpsBusy(false);
     }
@@ -1910,8 +1912,8 @@ function ProjectEditModal({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) {
-      setError("Project name is required.");
+    if (name.trim().length < 2) {
+      setError(t("projectNameMin"));
       return;
     }
     setError("");
@@ -1930,7 +1932,7 @@ function ProjectEditModal({
       onSaved();
       onClose();
     } catch (caught) {
-      setError(messageFrom(caught, "Could not save project."));
+      setError(messageFrom(caught, t("projectSaveFailed"), lang));
     } finally {
       setBusy(false);
     }
@@ -2115,7 +2117,7 @@ function CreateAdminShiftModal({
   onClose: () => void;
   onSaved: () => void;
 }) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   // Wall times are in the organization timezone, whatever the admin's device is set to.
   const localDateTime = (hour: number) => `${shiftDateTime(new Date(), timezone).slice(0, 10)}T${String(hour).padStart(2, "0")}:00`;
   const [workerId, setWorkerId] = useState(workers[0]?.id ?? "");
@@ -2169,7 +2171,7 @@ function CreateAdminShiftModal({
       onSaved();
       onClose();
     } catch (caught) {
-      setError(messageFrom(caught, "Could not create the workday."));
+      setError(messageFrom(caught, t("workdayCreateFailed"), lang));
     } finally {
       setBusy(false);
     }
@@ -2281,7 +2283,7 @@ function AdjustShiftModal({
   onClose: () => void;
   onSaved: () => void;
 }) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const [clockIn, setClockIn] = useState(
     shift.clock_in_at ? shiftDateTime(shift.clock_in_at, timezone) : ""
   );
@@ -2334,7 +2336,7 @@ function AdjustShiftModal({
       onSaved();
       onClose();
     } catch (caught) {
-      setError(messageFrom(caught, "Could not save shift adjustment."));
+      setError(messageFrom(caught, t("adjustmentFailed"), lang));
     } finally {
       setBusy(false);
     }
@@ -2418,7 +2420,7 @@ function AdjustShiftModal({
 }
 
 function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => void }) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const [viewMode, setViewModeParam] = useSectionParam(ADMIN_SECTIONS, "today");
   const desktopLayout = useMediaQuery("(min-width: 768px)");
   const [people, setPeople] = useState<Person[]>([]);
@@ -2444,7 +2446,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
   
   const [invite, setInvite] = useState<{ token: string; expiresAt: string } | null>(null);
   const [inviteBusy, setInviteBusy] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useMessage("");
   const [selectedPerson, setSelectedPerson] = useState<Person | null>(null);
   const [selectedPersonHistory, setSelectedPersonHistory] = useState<ShiftHistoryRecord[]>([]);
   const [selectedPersonLoading, setSelectedPersonLoading] = useState(false);
@@ -2482,7 +2484,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
       setPeople(members.map((m) => toPerson(m, t, user.timezone)));
       setUpdatedAt(new Date());
     } catch (caught) {
-      setMessage(messageFrom(caught, "Today’s team could not be loaded."));
+      setMessage(messageFrom(caught, t("teamLoadFailed"), lang));
     } finally {
       setLoading(false);
     }
@@ -2493,7 +2495,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
     } catch {
       // Non-fatal if projects endpoint is still deploying
     }
-  }, [t, user.timezone]);
+  }, [lang, t, user.timezone]);
 
   const refreshGoogleRequests = useCallback(async () => {
     try {
@@ -2544,22 +2546,22 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
       });
       if (requestId === historyRequestId.current) setHistoryRecords(records);
     } catch (caught) {
-      if (requestId === historyRequestId.current) setMessage(messageFrom(caught, "Could not load shift history."));
+      if (requestId === historyRequestId.current) setMessage(messageFrom(caught, t("historyLoadFailed"), lang));
     } finally {
       if (requestId === historyRequestId.current) setHistoryLoading(false);
     }
-  }, [calculateDateRange, historyFilterPeriod, historyFilterWorker, historyFilterProject, historyStartDate, historyEndDate, invalidHistoryPeriod]);
+  }, [calculateDateRange, historyFilterPeriod, historyFilterWorker, historyFilterProject, historyStartDate, historyEndDate, invalidHistoryPeriod, lang, t]);
 
   const refreshProjectsList = useCallback(async () => {
     setProjectsLoading(true);
     try {
       setProjects(await loadProjects());
     } catch (caught) {
-      setMessage(messageFrom(caught, "Could not load projects."));
+      setMessage(messageFrom(caught, t("projectsLoadFailed"), lang));
     } finally {
       setProjectsLoading(false);
     }
-  }, []);
+  }, [lang, t]);
 
   useEffect(() => {
     void refreshToday();
@@ -2613,9 +2615,9 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
     setMessage("");
     try {
       setInvite(await createInvitation());
-      setMessage("One-time invitation ready. It expires in 30 minutes.");
+      setMessage(t("invitationReady"));
     } catch (caught) {
-      setMessage(messageFrom(caught, "The invitation could not be created."));
+      setMessage(messageFrom(caught, t("invitationFailed"), lang));
     } finally {
       setInviteBusy(false);
     }
@@ -2627,9 +2629,9 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
     try {
       await reviewGoogleAuthRequest(request.id, decision);
       await refreshGoogleRequests();
-      setMessage(decision === "approve" ? "Google sign-in approved." : "Google sign-in request rejected.");
+      setMessage(decision === "approve" ? t("googleRequestApproved") : t("googleRequestRejected"));
     } catch (caught) {
-      setMessage(messageFrom(caught, "The Google sign-in request could not be updated."));
+      setMessage(messageFrom(caught, t("googleRequestFailed"), lang));
     } finally {
       setReviewingGoogleRequest(null);
     }
@@ -2642,9 +2644,9 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
       const result = await issuePasswordReset(request.id);
       setPasswordResetLink(result.resetUrl);
       await refreshPasswordResetRequests();
-      setMessage("Enlace de restablecimiento generado. Compártelo directamente con el trabajador; caduca en 30 minutos.");
+      setMessage(t("resetLinkReady"));
     } catch (caught) {
-      setMessage(messageFrom(caught, "No se pudo generar el enlace de restablecimiento."));
+      setMessage(messageFrom(caught, t("resetLinkFailed"), lang));
     } finally {
       setIssuingPasswordReset(null);
     }
@@ -2656,9 +2658,9 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
     try {
       await rejectPasswordReset(request.id, "Rejected by administrator");
       await refreshPasswordResetRequests();
-      setMessage("Password reset request rejected.");
+      setMessage(t("resetRequestRejected"));
     } catch (caught) {
-      setMessage(messageFrom(caught, "The password reset request could not be rejected."));
+      setMessage(messageFrom(caught, t("resetRejectFailed"), lang));
     } finally {
       setRejectingPasswordReset(null);
     }
@@ -2667,9 +2669,9 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
   async function copyPasswordResetLink() {
     try {
       await navigator.clipboard.writeText(passwordResetLink);
-      setMessage("Enlace copiado.");
+      setMessage(t("copied"));
     } catch {
-      setMessage("No se pudo copiar el enlace; selecciónalo manualmente.");
+      setMessage(t("resetLinkCopyFailed"));
     }
   }
 
@@ -2678,7 +2680,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
       await navigator.clipboard.writeText(inviteLink);
       setMessage(t("copied"));
     } catch {
-      setMessage("Your browser could not copy the link. The QR code is still ready to scan.");
+      setMessage(t("invitationCopyFailed"));
     }
   }
 
@@ -3681,7 +3683,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
             timezone={user.timezone}
             onClose={() => setCreateShiftOpen(false)}
             onSaved={() => {
-              setMessage("Workday created successfully with audit description recorded.");
+              setMessage(t("workdayCreated"));
               void refreshHistory();
               void refreshToday();
             }}
@@ -3694,7 +3696,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
             timezone={user.timezone}
             onClose={() => setShiftToAdjust(null)}
             onSaved={() => {
-              setMessage("Shift adjusted successfully with audit event recorded.");
+              setMessage(t("shiftAdjusted"));
               void refreshHistory();
               void refreshToday();
             }}
@@ -3707,7 +3709,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
             project={editingProject === "new" ? null : editingProject}
             onClose={() => setEditingProject(null)}
             onSaved={() => {
-              setMessage("Project saved successfully.");
+              setMessage(t("projectSaved"));
               void refreshProjectsList();
               void refreshToday();
             }}

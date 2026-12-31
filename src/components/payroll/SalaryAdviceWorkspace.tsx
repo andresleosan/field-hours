@@ -18,8 +18,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ApiClientError } from "@/lib/safeClient";
 import { downloadSalaryAdvicePdf, SalaryAdvicePdfError } from "@/lib/salaryAdvicePdf";
+import { messageFrom } from "@/lib/serverTexts";
 import {
   calculateAdminSalaryAdvice,
   loadAdminPayrollProfiles,
@@ -34,13 +34,7 @@ import {
   type SalaryAdvicePeriodType,
   type SalaryAdviceWarningCode,
 } from "@/lib/timeClock";
-import { useI18n } from "@/lib/useI18n";
-
-function errorMessage(error: unknown, fallback: string): string {
-  if (error instanceof ApiClientError) return error.message;
-  if (error instanceof Error && error.message) return error.message;
-  return fallback;
-}
+import { useI18n, useMessage } from "@/lib/useI18n";
 
 function isoDate(date: Date): string {
   return date.toISOString().slice(0, 10);
@@ -124,7 +118,7 @@ export function SalaryAdviceWorkspace() {
   const [profiles, setProfiles] = useState<PayrollProfile[]>([]);
   const [settings, setSettings] = useState<PayrollSettings | null>(null);
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState("");
+  const [loadError, setLoadError] = useMessage("");
   const [details, setDetails] = useState<PayrollProfileDetails | null>(null);
   const [detailsBusy, setDetailsBusy] = useState<string | null>(null);
   const detailsReturnFocus = useRef<HTMLElement | null>(null);
@@ -141,7 +135,7 @@ export function SalaryAdviceWorkspace() {
         setSettings(loadedSettings);
       })
       .catch((error) => {
-        if (active) setLoadError(errorMessage(error, salaryAdviceLoadError));
+        if (active) setLoadError(messageFrom(error, salaryAdviceLoadError, lang));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -149,7 +143,7 @@ export function SalaryAdviceWorkspace() {
     return () => {
       active = false;
     };
-  }, [salaryAdviceLoadError]);
+  }, [lang, salaryAdviceLoadError]);
 
   async function reveal(profile: PayrollProfile) {
     detailsReturnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -158,7 +152,7 @@ export function SalaryAdviceWorkspace() {
     try {
       setDetails(await revealAdminPayrollProfile(profile.userId));
     } catch (error) {
-      setLoadError(errorMessage(error, t("employeeDetailsOpenError")));
+      setLoadError(messageFrom(error, t("employeeDetailsOpenError"), lang));
     } finally {
       setDetailsBusy(null);
     }
@@ -267,11 +261,11 @@ function BusinessDetailsCard({
   onDirtyChange: (dirty: boolean) => void;
   onSavingChange: (saving: boolean) => void;
 }) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const [businessName, setBusinessName] = useState(settings?.businessName ?? "");
   const [businessAddress, setBusinessAddress] = useState(settings?.businessAddress ?? "");
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useMessage("");
   const [noticeError, setNoticeError] = useState(false);
 
   useEffect(() => {
@@ -306,7 +300,7 @@ function BusinessDetailsCard({
       onDirtyChange(false);
       setNotice(t("businessDetailsSaved"));
     } catch (error) {
-      setNotice(errorMessage(error, t("businessDetailsSaveError")));
+      setNotice(messageFrom(error, t("businessDetailsSaveError"), lang));
       setNoticeError(true);
     } finally {
       setBusy(false);
@@ -361,11 +355,11 @@ function EmployeeProfilesCard({
   onReveal: (profile: PayrollProfile) => void;
   onUpdated: (profile: PayrollProfile) => void;
 }) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const [draftRates, setDraftRates] = useState<Record<string, string>>({});
   const [draftItisRates, setDraftItisRates] = useState<Record<string, string>>({});
   const [savingUserId, setSavingUserId] = useState<string | null>(null);
-  const [notice, setNotice] = useState<{ userId: string; message: string; error: boolean } | null>(null);
+  const [notice, setNotice] = useMessage<{ userId: string; message: string; error: boolean } | null>(null);
 
   async function saveRate(profile: PayrollProfile) {
     const rawRate = draftRates[profile.userId] ?? (profile.hourlyRate == null ? "" : String(profile.hourlyRate));
@@ -389,7 +383,7 @@ function EmployeeProfilesCard({
       setDraftItisRates((current) => ({ ...current, [profile.userId]: String(updated.itisRate ?? itisRate) }));
       setNotice({ userId: profile.userId, message: t("employeeRateSaved"), error: false });
     } catch (error) {
-      setNotice({ userId: profile.userId, message: errorMessage(error, t("employeeRateSaveError")), error: true });
+      setNotice({ userId: profile.userId, message: messageFrom(error, t("employeeRateSaveError"), lang), error: true });
     } finally {
       setSavingUserId(null);
     }
@@ -477,8 +471,8 @@ function SalaryAdviceCalculator({
   const [payDate, setPayDate] = useState(periodEnd("weekly", currentWeekStart()));
   const [userId, setUserId] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [downloaded, setDownloaded] = useState("");
+  const [error, setError] = useMessage("");
+  const [downloaded, setDownloaded] = useMessage("");
   const [advice, setAdvice] = useState<SalaryAdvice | null>(null);
   const documentRevision = useRef(0);
   const values = useMemo(() => periodType === "weekly" ? weekOptions() : monthOptions(), [periodType]);
@@ -552,7 +546,7 @@ function SalaryAdviceCalculator({
       setError(
         caught instanceof SalaryAdvicePdfError
           ? t(caught.code === "FONT_LOAD_FAILED" ? "salaryAdviceFontLoadError" : "salaryAdviceUnsupportedCharacters")
-          : errorMessage(caught, t("salaryAdviceDownloadError")),
+          : messageFrom(caught, t("salaryAdviceDownloadError"), lang),
       );
     } finally {
       setBusy(false);

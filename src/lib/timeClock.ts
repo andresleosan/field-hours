@@ -217,9 +217,17 @@ export function nextState(state: ShiftState, action: ShiftAction): ShiftState | 
   return transition[state][action] ?? null;
 }
 
+/** Carries the translation key of what to tell the worker. */
+export class LocationError extends Error {
+  constructor(readonly key: "locationUnsupported" | "locationDenied" | "locationFailed") {
+    super(key);
+    this.name = "LocationError";
+  }
+}
+
 export function requestLocation(): Promise<LocationEvidence> {
   if (!navigator.geolocation) {
-    return Promise.reject(new Error("Location is not available on this device."));
+    return Promise.reject(new LocationError("locationUnsupported"));
   }
   return new Promise((resolve, reject) => {
     navigator.geolocation.getCurrentPosition(
@@ -228,9 +236,9 @@ export function requestLocation(): Promise<LocationEvidence> {
         longitude: Number(coords.longitude.toFixed(7)),
         accuracy: Math.round(coords.accuracy),
       }),
-      (error) => reject(new Error(error.code === error.PERMISSION_DENIED
-        ? "Location permission is needed to record this action."
-        : "We could not get a fresh location. Try again.")),
+      (error) => reject(new LocationError(error.code === error.PERMISSION_DENIED
+        ? "locationDenied"
+        : "locationFailed")),
       { enableHighAccuracy: true, maximumAge: 0, timeout: 10_000 },
     );
   });

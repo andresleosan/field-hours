@@ -30,6 +30,8 @@ export interface Translations {
   offline: string;
   syncPending: string;
   syncedSuccess: string;
+  offlineActionRejected: string;
+  checkConnection: string;
   locationFooterNotice: string;
   close: string;
   installApp: string;
@@ -173,6 +175,12 @@ export interface Translations {
   confirmPassword: string;
   savePassword: string;
   passwordsDoNotMatch: string;
+  signInFailed: string;
+  googleApprovalPending: string;
+  googleSignInFailed: string;
+  resetRequestSent: string;
+  resetRequestFailed: string;
+  passwordChangeFailed: string;
 
   // Worker View
   workerHeaderTitle: string;
@@ -219,6 +227,15 @@ export interface Translations {
   locationEvidenceTitle: string;
   locationEvidenceSubtitle: string;
   noClockEventsToday: string;
+  shiftLoadFailed: string;
+  actionSaved: string;
+  actionQueued: string;
+  actionNotKept: string;
+  actionUnavailable: string;
+  actionFailed: string;
+  locationUnsupported: string;
+  locationDenied: string;
+  locationFailed: string;
 
   // Admin View
   adminGreeting: string;
@@ -247,6 +264,18 @@ export interface Translations {
   todaysShiftEvidence: string;
   recordedPastShifts: string;
   shiftsFound: string;
+  teamLoadFailed: string;
+  invitationReady: string;
+  invitationFailed: string;
+  invitationCopyFailed: string;
+  googleRequestApproved: string;
+  googleRequestRejected: string;
+  googleRequestFailed: string;
+  resetLinkReady: string;
+  resetLinkFailed: string;
+  resetLinkCopyFailed: string;
+  resetRequestRejected: string;
+  resetRejectFailed: string;
 
   // History & Reports
   reportsTitle: string;
@@ -311,6 +340,11 @@ export interface Translations {
   adminAdjustedAt: string;
   adminCreatedAt: string;
   mapWithCount: string;
+  historyLoadFailed: string;
+  workdayCreated: string;
+  workdayCreateFailed: string;
+  shiftAdjusted: string;
+  adjustmentFailed: string;
 
   // Projects View
   projectsTitle: string;
@@ -338,6 +372,10 @@ export interface Translations {
   noGpsSet: string;
   viewMap: string;
   edit: string;
+  projectsLoadFailed: string;
+  projectCreateFailed: string;
+  projectSaveFailed: string;
+  projectSaved: string;
 }
 
 export const translations: Record<Language, Translations> = {
@@ -369,7 +407,9 @@ export const translations: Record<Language, Translations> = {
     online: "En línea",
     offline: "Sin conexión",
     syncPending: "pendientes de sincronizar",
-    syncedSuccess: "acciones sincronizadas con el servidor.",
+    syncedSuccess: "acción(es) sincronizada(s) con el servidor.",
+    offlineActionRejected: "El servidor no aceptó una acción hecha sin conexión:",
+    checkConnection: "Revisa tu conexión e inténtalo de nuevo.",
     locationFooterNotice: "La ubicación GPS solo se captura al pulsar una acción de fichaje.",
     close: "Cerrar",
     installApp: "Instalar app en Android",
@@ -512,6 +552,12 @@ export const translations: Record<Language, Translations> = {
     confirmPassword: "Confirmar nueva contraseña",
     savePassword: "Guardar contraseña",
     passwordsDoNotMatch: "Las contraseñas no coinciden.",
+    signInFailed: "No pudimos iniciar tu sesión.",
+    googleApprovalPending: "Tu solicitud de acceso con Google espera la aprobación de un administrador. Inténtalo de nuevo cuando esté aprobada.",
+    googleSignInFailed: "No se pudo completar el acceso con Google. Inténtalo de nuevo.",
+    resetRequestSent: "Solicitud enviada. Un administrador debe generar y compartir contigo un enlace de restablecimiento.",
+    resetRequestFailed: "No se pudo solicitar el restablecimiento.",
+    passwordChangeFailed: "No se pudo cambiar la contraseña.",
 
     workerHeaderTitle: "Mi Jornada",
     hiUser: "Hola",
@@ -557,6 +603,15 @@ export const translations: Record<Language, Translations> = {
     locationEvidenceTitle: "Evidencias de Ubicación y Foto",
     locationEvidenceSubtitle: "Registradas al momento de cada acción",
     noClockEventsToday: "No hay eventos registrados hoy.",
+    shiftLoadFailed: "No pudimos cargar tu turno.",
+    actionSaved: "Guardado con una nueva verificación GPS y confirmado por el servidor.",
+    actionQueued: "Guardado en este dispositivo, pendiente de que el servidor lo confirme. Se reintentará solo mientras esta pantalla esté abierta.",
+    actionNotKept: "Falló la conexión y este dispositivo no pudo guardar la acción. Deja esta pantalla abierta e inténtalo de nuevo.",
+    actionUnavailable: "Esa acción ya no está disponible. Actualiza tu turno e inténtalo de nuevo.",
+    actionFailed: "No pudimos guardar esa acción.",
+    locationUnsupported: "Este dispositivo no permite obtener la ubicación.",
+    locationDenied: "Para registrar esta acción, permite el acceso a tu ubicación.",
+    locationFailed: "No pudimos obtener tu ubicación actual. Inténtalo de nuevo.",
 
     adminGreeting: "Buen día",
     adminSubtitle: "Vista en tiempo real del progreso del equipo y auditoría de presencia.",
@@ -584,6 +639,18 @@ export const translations: Record<Language, Translations> = {
     todaysShiftEvidence: "Evidencias del Turno de Hoy",
     recordedPastShifts: "Turnos Pasados Registrados",
     shiftsFound: "turno(s) encontrados",
+    teamLoadFailed: "No se pudo cargar el equipo de hoy.",
+    invitationReady: "Invitación lista. Sirve una sola vez y vence en 30 minutos.",
+    invitationFailed: "No se pudo crear la invitación.",
+    invitationCopyFailed: "Tu navegador no pudo copiar el enlace. El código QR sigue listo para escanear.",
+    googleRequestApproved: "Acceso con Google aprobado.",
+    googleRequestRejected: "Solicitud de acceso con Google rechazada.",
+    googleRequestFailed: "No se pudo actualizar la solicitud de acceso con Google.",
+    resetLinkReady: "Enlace de restablecimiento generado. Compártelo directamente con el trabajador; vence en 30 minutos.",
+    resetLinkFailed: "No se pudo generar el enlace de restablecimiento.",
+    resetLinkCopyFailed: "No se pudo copiar el enlace; selecciónalo manualmente.",
+    resetRequestRejected: "Solicitud de restablecimiento rechazada.",
+    resetRejectFailed: "No se pudo rechazar la solicitud de restablecimiento.",
 
     reportsTitle: "Historial de Turnos y Reportes",
     periodFilter: "Período",
@@ -648,6 +715,11 @@ export const translations: Record<Language, Translations> = {
     adminAdjustedAt: "Modificado el",
     adminCreatedAt: "Agregado el",
     mapWithCount: "Mapa",
+    historyLoadFailed: "No se pudo cargar el historial de turnos.",
+    workdayCreated: "Jornada creada. La descripción quedó en el registro de auditoría.",
+    workdayCreateFailed: "No se pudo crear la jornada.",
+    shiftAdjusted: "Turno ajustado. El cambio quedó en el registro de auditoría.",
+    adjustmentFailed: "No se pudo guardar el ajuste del turno.",
 
     projectsTitle: "Gestión de Proyectos y Obras",
     projectsSubtitle: "Configura direcciones de obra, coordenadas GPS y radio de tolerancia en metros.",
@@ -674,6 +746,10 @@ export const translations: Record<Language, Translations> = {
     noGpsSet: "Sin coordenadas GPS (geocerca inactiva)",
     viewMap: "Ver Mapa",
     edit: "Editar",
+    projectsLoadFailed: "No se pudieron cargar los proyectos.",
+    projectCreateFailed: "No se pudo crear el proyecto.",
+    projectSaveFailed: "No se pudo guardar el proyecto.",
+    projectSaved: "Proyecto guardado.",
   },
   en: {
     appTitle: "Field Hours",
@@ -704,6 +780,8 @@ export const translations: Record<Language, Translations> = {
     offline: "Offline",
     syncPending: "pending to sync",
     syncedSuccess: "action(s) synced with the server.",
+    offlineActionRejected: "An offline action was not accepted by the server:",
+    checkConnection: "Check your connection and try again.",
     locationFooterNotice: "Location is captured only for a clock action.",
     close: "Close",
     installApp: "Install app on Android",
@@ -846,6 +924,12 @@ export const translations: Record<Language, Translations> = {
     confirmPassword: "Confirm password",
     savePassword: "Save password",
     passwordsDoNotMatch: "The passwords do not match.",
+    signInFailed: "We could not sign you in.",
+    googleApprovalPending: "Your Google request is waiting for administrator approval. Try again after it is approved.",
+    googleSignInFailed: "Google sign-in could not be completed. Please try again.",
+    resetRequestSent: "Request sent. An administrator must generate a reset link and share it with you.",
+    resetRequestFailed: "The password reset could not be requested.",
+    passwordChangeFailed: "The password could not be changed.",
 
     workerHeaderTitle: "My shift",
     hiUser: "Hi",
@@ -891,6 +975,15 @@ export const translations: Record<Language, Translations> = {
     locationEvidenceTitle: "Location & Photo evidence",
     locationEvidenceSubtitle: "Captured upon action",
     noClockEventsToday: "No clock events recorded today.",
+    shiftLoadFailed: "We could not load your shift.",
+    actionSaved: "Saved with a fresh GPS check and confirmed by the server.",
+    actionQueued: "Saved on this device and pending server confirmation. It will retry automatically while this screen is open.",
+    actionNotKept: "The network request failed and this device could not preserve the action. Keep this screen open and try again.",
+    actionUnavailable: "That action is no longer available. Refresh your shift and try again.",
+    actionFailed: "We could not save that action.",
+    locationUnsupported: "Location is not available on this device.",
+    locationDenied: "Location permission is needed to record this action.",
+    locationFailed: "We could not get a fresh location. Try again.",
 
     adminGreeting: "Good day",
     adminSubtitle: "A clear view of the team’s progress and location evidence.",
@@ -918,6 +1011,18 @@ export const translations: Record<Language, Translations> = {
     todaysShiftEvidence: "Today's Shift Evidence",
     recordedPastShifts: "Recorded Past Shifts",
     shiftsFound: "shift(s) found",
+    teamLoadFailed: "Today’s team could not be loaded.",
+    invitationReady: "One-time invitation ready. It expires in 30 minutes.",
+    invitationFailed: "The invitation could not be created.",
+    invitationCopyFailed: "Your browser could not copy the link. The QR code is still ready to scan.",
+    googleRequestApproved: "Google sign-in approved.",
+    googleRequestRejected: "Google sign-in request rejected.",
+    googleRequestFailed: "The Google sign-in request could not be updated.",
+    resetLinkReady: "Reset link generated. Share it directly with the worker; it expires in 30 minutes.",
+    resetLinkFailed: "The reset link could not be generated.",
+    resetLinkCopyFailed: "The link could not be copied; select it manually.",
+    resetRequestRejected: "Password reset request rejected.",
+    resetRejectFailed: "The password reset request could not be rejected.",
 
     reportsTitle: "Shift History & Reports",
     periodFilter: "Period",
@@ -982,6 +1087,11 @@ export const translations: Record<Language, Translations> = {
     adminAdjustedAt: "Modified on",
     adminCreatedAt: "Added on",
     mapWithCount: "Map",
+    historyLoadFailed: "Could not load shift history.",
+    workdayCreated: "Workday created successfully with audit description recorded.",
+    workdayCreateFailed: "Could not create the workday.",
+    shiftAdjusted: "Shift adjusted successfully with audit event recorded.",
+    adjustmentFailed: "Could not save shift adjustment.",
 
     projectsTitle: "Manage Construction Projects",
     projectsSubtitle: "Configure site addresses, GPS center coordinates, and tolerance radius in meters.",
@@ -1008,6 +1118,10 @@ export const translations: Record<Language, Translations> = {
     noGpsSet: "No GPS coordinates set (geofence inactive)",
     viewMap: "View Map",
     edit: "Edit",
+    projectsLoadFailed: "Could not load projects.",
+    projectCreateFailed: "Could not create project.",
+    projectSaveFailed: "Could not save project.",
+    projectSaved: "Project saved successfully.",
   },
   pt: {
     appTitle: "Field Hours",
@@ -1038,6 +1152,8 @@ export const translations: Record<Language, Translations> = {
     offline: "Offline",
     syncPending: "pendentes de sincronização",
     syncedSuccess: "ação(ões) sincronizada(s) com o servidor.",
+    offlineActionRejected: "O servidor não aceitou uma ação feita sem conexão:",
+    checkConnection: "Verifique sua conexão e tente novamente.",
     locationFooterNotice: "A localização GPS é capturada apenas ao bater o ponto.",
     close: "Fechar",
     installApp: "Instalar app no Android",
@@ -1180,6 +1296,12 @@ export const translations: Record<Language, Translations> = {
     confirmPassword: "Confirmar nova senha",
     savePassword: "Salvar senha",
     passwordsDoNotMatch: "As senhas não conferem.",
+    signInFailed: "Não foi possível entrar.",
+    googleApprovalPending: "Sua solicitação de acesso com Google aguarda a aprovação de um administrador. Tente novamente quando ela for aprovada.",
+    googleSignInFailed: "Não foi possível concluir o acesso com Google. Tente novamente.",
+    resetRequestSent: "Solicitação enviada. Um administrador deve gerar um link de redefinição e compartilhá-lo com você.",
+    resetRequestFailed: "Não foi possível solicitar a redefinição.",
+    passwordChangeFailed: "Não foi possível alterar a senha.",
 
     workerHeaderTitle: "Meu Ponto",
     hiUser: "Olá",
@@ -1225,6 +1347,15 @@ export const translations: Record<Language, Translations> = {
     locationEvidenceTitle: "Comprovantes de Localização e Foto",
     locationEvidenceSubtitle: "Registrados ao bater o ponto",
     noClockEventsToday: "Nenhum evento registrado hoje.",
+    shiftLoadFailed: "Não foi possível carregar seu turno.",
+    actionSaved: "Salvo com uma nova verificação GPS e confirmado pelo servidor.",
+    actionQueued: "Salvo neste dispositivo, aguardando a confirmação do servidor. O envio será repetido automaticamente enquanto esta tela estiver aberta.",
+    actionNotKept: "A conexão falhou e este dispositivo não conseguiu guardar a ação. Mantenha esta tela aberta e tente novamente.",
+    actionUnavailable: "Essa ação não está mais disponível. Atualize seu turno e tente novamente.",
+    actionFailed: "Não foi possível salvar essa ação.",
+    locationUnsupported: "A localização não está disponível neste dispositivo.",
+    locationDenied: "Para registrar esta ação, permita o acesso à sua localização.",
+    locationFailed: "Não foi possível obter sua localização atual. Tente novamente.",
 
     adminGreeting: "Bom dia",
     adminSubtitle: "Visão em tempo real do progresso da equipe e auditoria de presença.",
@@ -1252,6 +1383,18 @@ export const translations: Record<Language, Translations> = {
     todaysShiftEvidence: "Comprovantes do Turno de Hoje",
     recordedPastShifts: "Turnos Anteriores Registrados",
     shiftsFound: "turno(s) encontrados",
+    teamLoadFailed: "Não foi possível carregar a equipe de hoje.",
+    invitationReady: "Convite pronto. Vale uma única vez e expira em 30 minutos.",
+    invitationFailed: "Não foi possível criar o convite.",
+    invitationCopyFailed: "Seu navegador não conseguiu copiar o link. O QR code continua pronto para escanear.",
+    googleRequestApproved: "Acesso com Google aprovado.",
+    googleRequestRejected: "Solicitação de acesso com Google rejeitada.",
+    googleRequestFailed: "Não foi possível atualizar a solicitação de acesso com Google.",
+    resetLinkReady: "Link de redefinição gerado. Compartilhe-o diretamente com o funcionário; ele expira em 30 minutos.",
+    resetLinkFailed: "Não foi possível gerar o link de redefinição.",
+    resetLinkCopyFailed: "Não foi possível copiar o link; selecione-o manualmente.",
+    resetRequestRejected: "Solicitação de redefinição rejeitada.",
+    resetRejectFailed: "Não foi possível rejeitar a solicitação de redefinição.",
 
     reportsTitle: "Histórico de Turnos e Relatórios",
     periodFilter: "Período",
@@ -1315,6 +1458,11 @@ export const translations: Record<Language, Translations> = {
     adminAdjustedAt: "Modificado em",
     adminCreatedAt: "Adicionado em",
     mapWithCount: "Mapa",
+    historyLoadFailed: "Não foi possível carregar o histórico de turnos.",
+    workdayCreated: "Jornada criada. A descrição ficou no registro de auditoria.",
+    workdayCreateFailed: "Não foi possível criar a jornada.",
+    shiftAdjusted: "Turno ajustado. A alteração ficou no registro de auditoria.",
+    adjustmentFailed: "Não foi possível salvar o ajuste do turno.",
 
     projectsTitle: "Gestão de Obras e Projetos",
     projectsSubtitle: "Cadastre locais de trabalho, coordenadas GPS e raios de tolerância em metros.",
@@ -1341,5 +1489,9 @@ export const translations: Record<Language, Translations> = {
     noGpsSet: "Sem coordenadas GPS (geocerca inativa)",
     viewMap: "Ver Mapa",
     edit: "Editar",
+    projectsLoadFailed: "Não foi possível carregar os projetos.",
+    projectCreateFailed: "Não foi possível criar o projeto.",
+    projectSaveFailed: "Não foi possível salvar o projeto.",
+    projectSaved: "Projeto salvo.",
   },
 };
