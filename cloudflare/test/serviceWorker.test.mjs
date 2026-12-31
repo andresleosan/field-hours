@@ -36,7 +36,7 @@ function serviceWorkerHarness(fetchImplementation, serviceWorkerSource = source)
     },
     async keys() {
       return [...entries.keys()].map((key) => ({
-        url: new URL(key, "https://field-hours.vercel.app").href,
+        url: new URL(key, "https://field-hours.pages.dev").href,
         cacheKey: key,
       }));
     },
@@ -55,7 +55,7 @@ function serviceWorkerHarness(fetchImplementation, serviceWorkerSource = source)
   const self = {
     addEventListener(type, listener) { listeners.set(type, listener); },
     skipWaiting() {},
-    location: { origin: "https://field-hours.vercel.app" },
+    location: { origin: "https://field-hours.pages.dev" },
     clients: { claim() {} },
   };
   vm.runInNewContext(serviceWorkerSource, { self, caches, fetch: fetchImplementation, Response, URL, Promise, Set, console });
@@ -121,7 +121,7 @@ test("PWA navigation prefers the current network shell and refreshes the offline
   const response = await harness.dispatchFetch({
     method: "GET",
     mode: "navigate",
-    url: "https://field-hours.vercel.app/clock",
+    url: "https://field-hours.pages.dev/clock",
   });
 
   assert.equal(await response.text(), "fresh-shell");
@@ -135,7 +135,7 @@ test("PWA navigation uses the cached shell only when the network is unavailable"
   const response = await harness.dispatchFetch({
     method: "GET",
     mode: "navigate",
-    url: "https://field-hours.vercel.app/clock",
+    url: "https://field-hours.pages.dev/clock",
   });
 
   assert.equal(await response.text(), "offline-shell");
@@ -146,7 +146,7 @@ test("service worker never intercepts API writes", async () => {
   const response = await harness.dispatchFetch({
     method: "POST",
     mode: "cors",
-    url: "https://field-hours.vercel.app/api/shift/action",
+    url: "https://field-hours.pages.dev/api/shift/action",
   });
   assert.equal(response, null);
 });
@@ -157,7 +157,7 @@ test("an offline JS or CSS miss never receives the cached HTML shell", async () 
   const response = await harness.dispatchFetch({
     method: "GET",
     mode: "cors",
-    url: "https://field-hours.vercel.app/assets/missing.js",
+    url: "https://field-hours.pages.dev/assets/missing.js",
   });
   assert.equal(response.type, "error");
   assert.notEqual(await response.text(), "html-shell");

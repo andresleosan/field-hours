@@ -13,8 +13,8 @@
     "PAYROLL_PROFILE_REVEAL_WINDOW_SECONDS": "900",
     "PAYROLL_PAYSLIP_LIMIT": "30",
     "PAYROLL_PAYSLIP_WINDOW_SECONDS": "900",
-    "APP_ORIGIN": "https://field-hours.vercel.app",
-    "GOOGLE_REDIRECT_URI": "https://field-hours.vercel.app/api/auth/google/callback"
+    "APP_ORIGIN": "https://field-hours.pages.dev",
+    "GOOGLE_REDIRECT_URI": "https://field-hours.pages.dev/api/auth/google/callback"
   },
   "triggers": {
     "crons": ["*/15 * * * *"]
