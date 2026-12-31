@@ -73,3 +73,10 @@ require explicit operator approval.
 Manage domains in the `field-hours` project of Cloudflare Pages. The production address is
 `https://field-hours.pages.dev`. A new address must also be allowed in `ALLOWED_ORIGINS`
 (`cloudflare/wrangler.jsonc`) and registered in Google ([`docs/GOOGLE_AUTH.md`](docs/GOOGLE_AUTH.md)).
+
+## Photos of the front page
+
+From [Burst](https://www.shopify.com/stock-photos/legal/terms), free for commercial use without naming anybody; only selling the
+photo on its own is not allowed: `the-sunsets-over-a-city-rooftops-and-tall-cranes` (Tomáš Hustoles), `cement-truck-on-site`
+(Shopify Partners), `five-construction-workers-on-break` (Matthew Henry) and `boats-and-cranes-lit-by-a-rising-sun` (Avelino Calvar
+Martinez). They are in `src/assets/workday`; the page is `src/components/workday`.

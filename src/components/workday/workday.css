@@ -1,0 +1,79 @@
+/* The front page: a working day, from the first light to the last. The time card is cardboard, printed in brick red and stamped in ink. */
+.workday { --card: #f0e2bd; --print: #9c3f26; --ink: #26336f; --light: #fff8ea; background: hsl(var(--background)); }
+.workday picture { position: absolute; inset: 0; z-index: -2; }
+.workday-photo { width: 100%; height: 100%; object-fit: cover; }
+.workday-headline { max-width: 11ch; font-size: clamp(2.6rem, 6.2vw, 5.6rem); font-weight: 800; line-height: 0.94; letter-spacing: -0.035em; text-wrap: balance; }
+.workday-title { max-width: 14ch; font-size: clamp(2rem, 4.4vw, 3.9rem); font-weight: 800; line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance; }
+
+.workday-hero { position: relative; isolation: isolate; display: grid; align-content: start; gap: 1.5rem; min-height: 100svh; padding: 1rem 1.1rem 2.5rem; color: var(--light); background: #1c1a1a; }
+.workday-hero .workday-photo { object-position: 30% 60%; }
+.workday-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(20 18 34 / 0.45), transparent 24rem); }
+.workday-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.workday-bar > :last-child { background: hsl(var(--background)); }
+.workday-bar [aria-pressed="true"] { color: hsl(var(--primary-foreground)); background: hsl(var(--primary)); }
+.workday-words { padding-block: 0.5rem; }
+.workday-hero .workday-headline { font-size: clamp(2.3rem, 10.5vw, 3.2rem); }
+.workday-see { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; margin-top: 0.5rem; font-weight: 600; text-decoration: underline; text-underline-offset: 0.3em; }
+
+/* A corner is cut, so that it only goes into the clock one way */
+.timecard { width: 100%; max-width: 28rem; margin-inline: auto; color: #2a241d; background: linear-gradient(115deg, rgb(255 255 255 / 0.35), transparent 40%), var(--card); clip-path: polygon(0 0, calc(100% - 1.6rem) 0, 100% 1.6rem, 100% 100%, 0 100%); }
+.timecard-in, .workday-stage .timecard { filter: drop-shadow(0 1.3rem 1.6rem rgb(20 12 8 / 0.5)); }
+.timecard-in { animation: card-in 700ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+@keyframes card-in { from { transform: translateY(3rem); opacity: 0; } }
+.timecard-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.1rem 1rem; padding: 0.85rem 2.4rem 0.7rem 1.25rem; font-size: 0.82rem; color: var(--print); border-bottom: 2px solid var(--print); }
+.timecard-head > :first-child { font-weight: 800; font-size: 1rem; letter-spacing: 0.01em; }
+.timecard-head b { font-family: var(--font-mono); color: var(--ink); }
+@media (min-width: 40rem) { .timecard-head { padding-left: 2rem; } }
+
+/* What is filled in, on the lines of the card */
+.timecard-in input { border-radius: 3px; border: 1px solid rgb(42 36 29 / 0.55); background: #fffaf0; }
+.timecard-in :is(.border-border, .bg-border) { border-color: rgb(42 36 29 / 0.4); }
+.timecard-in .bg-border { background: rgb(42 36 29 / 0.35); }
+.timecard-in button.rounded-xl { border-radius: 3px; }
+.timecard-in .text-muted-foreground { color: #57493a; }
+
+.workday-track { height: 460vh; background: #1c1a1a; }
+.workday-stage { position: sticky; top: 0; isolation: isolate; overflow: clip; height: 100svh; color: var(--light); }
+.workday-stage .workday-photo { opacity: 0; transition: opacity 700ms ease; }
+.workday-stage .workday-photo.is-on { opacity: 1; }
+.workday-stage::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(18 15 22 / 0.72), rgb(18 15 22 / 0.6) 45%, rgb(18 15 22 / 0.15) 72%); }
+.workday-stage-inner { display: grid; align-content: space-between; gap: 1rem; height: 100%; padding: clamp(1.2rem, 4svh, 2.5rem) 1.1rem clamp(1.2rem, 5svh, 3rem); }
+.workday-clock { font-size: clamp(4.2rem, 24vw, 7rem); font-weight: 800; line-height: 0.95; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; color: hsl(var(--brand)); }
+.workday-scene { grid-area: 1 / 1; margin-top: 0.6rem; opacity: 0; visibility: hidden; transition: opacity 350ms ease, visibility 0s 350ms; }
+.workday-scene.is-on { opacity: 1; visibility: visible; transition: opacity 450ms ease 150ms, visibility 0s; }
+.workday-stage table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: clamp(0.82rem, 3.7vw, 1.05rem); }
+.workday-stage :is(th, td) { height: clamp(1.9rem, 5.2svh, 2.9rem); padding: 0 0.15rem; text-align: center; border: 1px solid rgb(156 63 38 / 0.5); }
+.workday-stage th { font-size: 0.86em; font-weight: 700; color: var(--print); }
+.workday-stage tbody th { text-transform: capitalize; }
+.workday-stage .today { background: rgb(156 63 38 / 0.12); }
+.workday-stage .sum { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.workday-stage tfoot th { padding-right: 0.8rem; text-align: right; font-size: 1em; }
+.stamp { display: inline-block; rotate: var(--tilt); font-family: var(--font-mono); font-weight: 600; letter-spacing: -0.04em; color: var(--ink); mix-blend-mode: multiply; }
+.today .stamp { animation: stamp 180ms ease-in both; }
+@keyframes stamp { from { transform: scale(1.7); opacity: 0; } }
+
+.workday-office { position: relative; color: hsl(var(--foreground)); background: hsl(var(--background)); }
+
+@media (min-width: 64rem) {
+  .workday-hero { grid-template: auto 1fr / 1fr auto; gap: 1rem 3rem; padding: 1.75rem clamp(2.5rem, 6vw, 7rem) 3.5rem; }
+  .workday-hero::before { background: linear-gradient(transparent 40%, rgb(15 13 18 / 0.85) 82%); }
+  .workday-hero .workday-headline { font-size: clamp(2.6rem, 6.2vw, 5.6rem); }
+  .workday-bar { grid-column: 1 / -1; }
+  .workday-words { align-self: end; padding: 0; }
+  .workday-hero .timecard { align-self: center; width: 27rem; }
+  .workday-stage::before { background: linear-gradient(90deg, rgb(18 15 22 / 0.8), rgb(18 15 22 / 0.5) 45%, rgb(18 15 22 / 0.05) 80%); }
+  .workday-stage-inner { grid-template-columns: 1fr minmax(0, 34rem); align-items: center; align-content: center; gap: 4rem; padding-inline: clamp(2.5rem, 6vw, 7rem); }
+  .workday-stage .timecard { max-width: none; }
+  .workday-stage table { font-size: 1.15rem; }
+  .workday-stage :is(th, td) { height: 3.4rem; }
+  .workday-clock { font-size: clamp(7rem, 13vw, 13rem); }
+}
+/* A phone lying down */
+@media (max-height: 30rem) and (min-width: 36rem) and (max-width: 63.99rem) {
+  .workday-stage-inner { grid-template-columns: 1fr 1.05fr; align-content: center; align-items: center; gap: 1.5rem; }
+  .workday-clock { font-size: 5rem; }
+  .workday-stage .workday-title { font-size: 1.7rem; }
+  .workday-stage table { font-size: 0.85rem; }
+  .workday-stage :is(th, td) { height: 1.95rem; }
+}
+@media (prefers-reduced-motion: reduce) { .workday *, .workday ::before { animation: none !important; transition: none !important; } }

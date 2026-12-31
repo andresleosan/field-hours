@@ -188,6 +188,29 @@ export interface Translations {
   passwordsDoNotMatch: string;
   loginHeadline: string;
   loginDetail: string;
+  daySee: string;
+  dayInTitle: string;
+  dayInText: string;
+  daySiteTitle: string;
+  daySiteText: string;
+  dayBreakTitle: string;
+  dayBreakText: string;
+  dayOutTitle: string;
+  dayOutText: string;
+  cardTitle: string;
+  cardWeek: string;
+  cardExample: string;
+  cardIn: string;
+  cardStop: string;
+  cardBack: string;
+  cardOut: string;
+  cardHours: string;
+  cardTotal: string;
+  officeTitle: string;
+  officeTeam: string;
+  officeFix: string;
+  officeExcel: string;
+  officePay: string;
   signInFailed: string;
   or: string;
   continueWithGoogle: string;
@@ -621,6 +644,29 @@ export const translations: Record<Language, Translations> = {
     passwordsDoNotMatch: "Las contraseñas no coinciden.",
     loginHeadline: "El reloj que acompaña tu jornada.",
     loginDetail: "Una sola acción clara cada vez, con geocercas por proyecto y ubicación verificada al momento.",
+    daySee: "Mira cómo va un día",
+    dayInTitle: "Ficha al llegar.",
+    dayInText: "Un toque en el celular. Comprueba que estás en la obra y apunta la hora.",
+    daySiteTitle: "Las horas van a su obra.",
+    daySiteText: "Cada turno queda en su proyecto. Sin señal se guarda en el celular, y sube en cuanto vuelve.",
+    dayBreakTitle: "El descanso no hay que calcularlo.",
+    dayBreakText: "Un toque al parar y otro al volver. El total es siempre lo trabajado.",
+    dayOutTitle: "Al salir, ya está sumado.",
+    dayOutText: "Sin hojas de papel el viernes ni horas que recordar.",
+    cardTitle: "Tarjeta de horas",
+    cardWeek: "Semana hasta el",
+    cardExample: "Ejemplo",
+    cardIn: "Entra",
+    cardStop: "Para",
+    cardBack: "Vuelve",
+    cardOut: "Sale",
+    cardHours: "Horas",
+    cardTotal: "Total de la semana",
+    officeTitle: "Y mientras, en la oficina",
+    officeTeam: "Quién está trabajando ahora mismo y en qué obra.",
+    officeFix: "Un turno que quedó abierto se corrige, y queda escrito por qué y quién lo hizo.",
+    officeExcel: "Las horas de cualquier periodo, listas en Excel.",
+    officePay: "El Salary Advice de Jersey, calculado con esas mismas horas.",
     signInFailed: "No pudimos iniciar tu sesión.",
     or: "o",
     continueWithGoogle: "Continuar con Google",
@@ -1049,6 +1095,29 @@ export const translations: Record<Language, Translations> = {
     passwordsDoNotMatch: "The passwords do not match.",
     loginHeadline: "Time that follows the working day.",
     loginDetail: "One clear action at a time, with project geofences and fresh location checks.",
+    daySee: "See how a day goes",
+    dayInTitle: "Clock in when you get there.",
+    dayInText: "One tap on the phone. It checks that you are on site and writes down the time.",
+    daySiteTitle: "The hours go to the right job.",
+    daySiteText: "Every shift is kept under its project. Without signal it is saved on the phone, and goes up as soon as there is one.",
+    dayBreakTitle: "Nobody has to work out the break.",
+    dayBreakText: "One tap when you stop and one when you are back. The total is always the time worked.",
+    dayOutTitle: "Clock out, and it is added up.",
+    dayOutText: "No paper sheets on Friday, and no hours to remember.",
+    cardTitle: "Time card",
+    cardWeek: "Week ending",
+    cardExample: "Example",
+    cardIn: "In",
+    cardStop: "Stop",
+    cardBack: "Back",
+    cardOut: "Out",
+    cardHours: "Hours",
+    cardTotal: "Total for the week",
+    officeTitle: "Meanwhile, in the office",
+    officeTeam: "Who is working right now, and at which site.",
+    officeFix: "A shift that was left open is put right, and it stays written why and by whom.",
+    officeExcel: "The hours of any period, ready in Excel.",
+    officePay: "The Salary Advice for Jersey, worked out from those same hours.",
     signInFailed: "We could not sign you in.",
     or: "or",
     continueWithGoogle: "Continue with Google",
@@ -1477,6 +1546,29 @@ export const translations: Record<Language, Translations> = {
     passwordsDoNotMatch: "As senhas não conferem.",
     loginHeadline: "O relógio que acompanha sua jornada.",
     loginDetail: "Uma ação clara de cada vez, com geocercas por projeto e localização verificada na hora.",
+    daySee: "Veja como é um dia",
+    dayInTitle: "Bata o ponto ao chegar.",
+    dayInText: "Um toque no celular. Ele confere que você está na obra e anota a hora.",
+    daySiteTitle: "As horas vão para a obra certa.",
+    daySiteText: "Cada turno fica no seu projeto. Sem sinal, é salvo no celular e sobe assim que o sinal volta.",
+    dayBreakTitle: "Ninguém precisa calcular a pausa.",
+    dayBreakText: "Um toque ao parar e outro ao voltar. O total é sempre o tempo trabalhado.",
+    dayOutTitle: "Na saída, já está somado.",
+    dayOutText: "Sem folhas de papel na sexta e sem horas para lembrar.",
+    cardTitle: "Cartão de ponto",
+    cardWeek: "Semana até",
+    cardExample: "Exemplo",
+    cardIn: "Entra",
+    cardStop: "Para",
+    cardBack: "Volta",
+    cardOut: "Sai",
+    cardHours: "Horas",
+    cardTotal: "Total da semana",
+    officeTitle: "Enquanto isso, no escritório",
+    officeTeam: "Quem está trabalhando agora e em qual obra.",
+    officeFix: "Um turno que ficou aberto é corrigido, e fica escrito por quê e por quem.",
+    officeExcel: "As horas de qualquer período, prontas em Excel.",
+    officePay: "O Salary Advice de Jersey, calculado com essas mesmas horas.",
     signInFailed: "Não foi possível entrar.",
     or: "ou",
     continueWithGoogle: "Continuar com o Google",

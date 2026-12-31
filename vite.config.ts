@@ -31,7 +31,7 @@ function injectPwaBuildAssets(): Plugin {
     },
     generateBundle(_options, bundle) {
       buildAssetUrls = Object.keys(bundle)
-        .filter((fileName) => !fileName.endsWith(".map") && fileName !== "sw.js")
+        .filter((fileName) => !/\.(map|webp)$/.test(fileName) && fileName !== "sw.js") // the photos of the front page are not for working without signal
         .map((fileName) => `/${fileName}`)
         .sort();
     },
