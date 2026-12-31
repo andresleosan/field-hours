@@ -3317,7 +3317,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                 )}
               </div>
               <div className="hidden overflow-x-auto md:block">
-                <table className="w-full text-left text-sm">
+                <table className="[&_td.font-mono]:whitespace-nowrap [&_td]:px-3 [&_th]:px-3 xl:[&_td]:px-6 xl:[&_th]:px-6 w-full text-left text-sm">
                   <thead className="border-b border-border bg-muted/50 text-xs text-muted-foreground uppercase">
                     <tr>
                       <th className="px-6 py-3.5 font-semibold">{t("colDate")}</th>
