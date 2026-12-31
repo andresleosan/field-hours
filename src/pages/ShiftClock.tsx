@@ -1115,7 +1115,7 @@ function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => v
     return (
       <Shell title={t("workerHeaderTitle")} user={user} onSignOut={onSignOut}>
         <div className="mx-auto max-w-3xl rounded-3xl border border-border bg-card p-7 text-sm text-muted-foreground" role="status">
-          {t("saving")}
+          {t("loading")}…
         </div>
       </Shell>
     );
@@ -1366,7 +1366,7 @@ function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => v
             <History className="h-5 w-5 text-muted-foreground" />
           </div>
           <div className="mt-4 divide-y divide-border">
-            {historyLoading && <p className="py-4 text-center text-xs text-muted-foreground">{t("saving")}</p>}
+            {historyLoading && <p className="py-4 text-center text-xs text-muted-foreground">{t("loading")}…</p>}
             {!historyLoading && history.length === 0 && (
               <p className="py-6 text-center text-xs text-muted-foreground">{t("noPastShiftsYet")}</p>
             )}
@@ -2732,7 +2732,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
           />
           <div className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex">
             <span className="h-2 w-2 rounded-full bg-success" />
-            {updatedAt ? `${t("liveStatus")} ${updatedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : t("saving")}
+            {updatedAt ? `${t("liveStatus")} ${updatedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : `${t("loading")}…`}
           </div>
         </div>
 
@@ -3219,7 +3219,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                 {historyLoading && (
                   <div className="px-5 py-10 text-center text-sm text-muted-foreground">
                     <Loader2 className="mx-auto mb-2 h-6 w-6 animate-spin text-brand" aria-hidden="true" />
-                    {t("saving")}
+                    {t("loading")}…
                   </div>
                 )}
                 {!historyLoading && historyRecords.length === 0 && (
@@ -3336,7 +3336,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                       <tr>
                         <td colSpan={9} className="py-12 text-center text-muted-foreground">
                           <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2 text-brand" />
-                          {t("saving")}
+                          {t("loading")}…
                         </td>
                       </tr>
                     )}
@@ -3452,7 +3452,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                 {projectsLoading && (
                   <div className="py-8 text-center text-muted-foreground">
                     <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2 text-brand" />
-                    {t("saving")}
+                    {t("loading")}…
                   </div>
                 )}
                 {!projectsLoading && projects.length === 0 && (
@@ -3578,7 +3578,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
 
                 <div className="overflow-hidden rounded-2xl border border-border">
                   <div className="divide-y divide-border md:hidden">
-                    {selectedPersonLoading && <p className="p-5 text-center text-xs text-muted-foreground">{t("saving")}</p>}
+                    {selectedPersonLoading && <p className="p-5 text-center text-xs text-muted-foreground">{t("loading")}…</p>}
                     {!selectedPersonLoading && selectedPersonHistory.length === 0 && <p className="p-5 text-center text-xs text-muted-foreground">{t("noPastShiftsYet")}</p>}
                     {selectedPersonHistory.map((shift) => (
                       <article key={shift.id} className="p-4">
@@ -3623,7 +3623,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                       {selectedPersonLoading && (
                         <tr>
                           <td colSpan={7} className="py-6 text-center text-muted-foreground">
-                            {t("saving")}
+                            {t("loading")}…
                           </td>
                         </tr>
                       )}
