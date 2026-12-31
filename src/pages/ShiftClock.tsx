@@ -1184,7 +1184,7 @@ function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => v
         )}
 
         {message && (
-          <div role="status" className="flex items-start justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-sm shadow-xs">
+          <div role="status" className="sticky top-[4.5rem] z-[9] flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-sm shadow-lg">
             <span>{message}</span>
             <button type="button" onClick={() => setMessage("")} className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted" aria-label={t("close")}>
               <X className="h-4 w-4" aria-hidden="true" />
@@ -2737,7 +2737,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
         </div>
 
         {message && (
-          <div role="status" className="flex items-start justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-sm shadow-xs">
+          <div role="status" className="sticky top-[4.5rem] z-[9] flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-sm shadow-lg">
             <span>{message}</span>
             <button type="button" onClick={() => setMessage("")} className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted" aria-label={t("close")}>
               <X className="h-4 w-4" aria-hidden="true" />

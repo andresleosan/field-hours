@@ -79,6 +79,13 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     await expect(dialog).toBeHidden();
     const saved = api.calls.find((call) => call.path === "/api/admin/shifts/adjust");
     expect(saved?.body).toMatchObject({ clockInAt: "2026-08-24T08:00:00.000Z", clockOutAt: "2026-08-24T16:30:00.000Z" });
+    // The answer is in sight, without going back to the top of the page.
+    const notice = page.getByRole("status");
+    await expect(notice).toBeInViewport({ ratio: 1 });
+    expect(await notice.evaluate((element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return element.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    })).toBe(true);
     await adjust.click();
     await expect(dialog.getByLabel("Break minutes", { exact: true })).toHaveValue("30");
     await dialog.getByLabel("Break hours", { exact: true }).fill("1");
