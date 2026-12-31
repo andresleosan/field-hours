@@ -114,7 +114,7 @@ SPA/PWA de gestión de personal y operaciones de obra construida con React/TypeS
 - Estilo: TypeScript estricto, componentes funcionales React, imports por alias `@/`, ESLint y utilidades Tailwind.
 - Estructura: `src/` para SPA, `cloudflare/src/` para Worker, migraciones separadas por proveedor, `docs/` para decisiones y releases.
 - Nomenclatura: componentes React en PascalCase; funciones/variables en camelCase; migraciones con prefijo numérico; endpoints REST bajo `/api`.
-- Idioma: interfaz con cadenas operativas ES/EN/PT; documentación en español.
+- Idioma: interfaz en inglés británico mientras no se elija otro, con español y portugués en el selector; fechas `31 Dec 2026` e importes `£1,234.50`; documentación en español.
 
 ## Estado de este documento
 

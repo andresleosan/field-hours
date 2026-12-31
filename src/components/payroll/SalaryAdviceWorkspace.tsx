@@ -23,6 +23,7 @@ import { downloadSalaryAdvicePdf, SalaryAdvicePdfError } from "@/lib/salaryAdvic
 import { messageFrom } from "@/lib/serverTexts";
 import {
   calculateAdminSalaryAdvice,
+  formatCalendarDate,
   loadAdminPayrollProfiles,
   loadAdminPayrollSettings,
   revealAdminPayrollProfile,
@@ -662,7 +663,7 @@ function SalaryAdviceCalculator({
 }
 
 function SalaryAdviceSummary({ advice }: { advice: SalaryAdvice }) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const hours = Number.isInteger(advice.allowance.hours * 100)
     ? advice.allowance.hours.toFixed(2)
     : advice.allowance.hours.toFixed(4);
@@ -693,7 +694,7 @@ function SalaryAdviceSummary({ advice }: { advice: SalaryAdvice }) {
   return (
     <div className="mt-6 border-t border-border pt-5">
       <div className="flex items-center gap-2"><CalendarDays className="h-4 w-4 text-brand" /><h3 className="font-semibold">{t("previewTitle")}</h3></div>
-      <p className="mt-1 text-xs text-muted-foreground">{advice.worker.displayName} · {advice.period.start} – {advice.period.end}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{advice.worker.displayName} · {formatCalendarDate(advice.period.start, lang)} – {formatCalendarDate(advice.period.end, lang)}</p>
       <dl className="mt-4 grid grid-cols-3 overflow-hidden rounded-2xl border border-border md:hidden">
         {primaryMetrics.map(([label, value]) => <div key={label} className="min-w-0 border-r border-border p-3 last:border-r-0"><dt className="truncate text-[11px] text-muted-foreground">{label}</dt><dd className="mt-1 truncate font-mono text-sm font-semibold">{value}</dd></div>)}
       </dl>

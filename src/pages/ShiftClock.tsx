@@ -1367,7 +1367,7 @@ function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => v
 
         {workerSection === "pay" && (
           <>
-            <WorkerPayrollSummaryCard summary={payrollSummary} timezone={user.timezone} />
+            <WorkerPayrollSummaryCard summary={payrollSummary} />
             <WorkerPayrollProfileForm
               profile={payrollProfile}
               loading={payrollProfileLoading}
@@ -1398,7 +1398,7 @@ function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => v
               <div key={record.id} data-testid="worker-history-record" className="flex items-start justify-between gap-3 py-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <p className="text-sm font-semibold">{record.work_date}</p>
+                    <p className="text-sm font-semibold">{formatCalendarDate(record.work_date, lang)}</p>
                     {record.project_name && (
                       <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
                         {record.project_name}
@@ -1462,13 +1462,7 @@ function WorkerView({ user, onSignOut }: { user: SessionUser; onSignOut: () => v
   );
 }
 
-function WorkerPayrollSummaryCard({
-  summary,
-  timezone,
-}: {
-  summary: WorkerPayrollSummary | null;
-  timezone: string;
-}) {
+function WorkerPayrollSummaryCard({ summary }: { summary: WorkerPayrollSummary | null }) {
   const { lang, t } = useI18n();
   return (
     <section className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-7" aria-labelledby="hours-pay-title">
@@ -1487,7 +1481,7 @@ function WorkerPayrollSummaryCard({
           <div className="rounded-2xl border border-border bg-muted/30 p-4">
             <p className="text-xs font-semibold text-muted-foreground">{t("thisMonth")}</p>
             <p className="mt-2 font-mono text-2xl font-semibold">{formatMinutes(summary.currentMonthMinutes)}</p>
-            <p className="mt-1 text-xs text-muted-foreground">{summary.currentMonthShifts} {t("completedShiftsLabel").toLowerCase()} · {formatCalendarDate(summary.currentMonthStart, timezone, lang)}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{summary.currentMonthShifts} {t("completedShiftsLabel").toLowerCase()} · {formatCalendarDate(summary.currentMonthStart, lang)}</p>
           </div>
           <div className="rounded-2xl border border-border bg-muted/30 p-4">
             <p className="text-xs font-semibold text-muted-foreground">{t("allCompletedShiftsLabel")}</p>
@@ -2379,7 +2373,7 @@ function AdjustShiftModal({
           <div className="min-w-0">
             <p className="label-eyebrow text-muted-foreground font-semibold">{t("auditAdjustment")}</p>
             <h2 id="adjust-shift-title" className="mt-1 text-xl font-bold">{t("adjustShiftTimes")}</h2>
-            <p className="break-words text-sm text-muted-foreground mt-1">{shift.display_name} · {shift.work_date}</p>
+            <p className="break-words text-sm text-muted-foreground mt-1">{shift.display_name} · {formatCalendarDate(shift.work_date, lang)}</p>
             <p className="mt-1 text-xs text-muted-foreground">{timezone}</p>
           </div>
           <button type="button" onClick={onClose} className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted" aria-label={t("close")}>
@@ -2722,7 +2716,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
   const exportExcel = () => {
     const wb = XLSX.utils.book_new();
     const rows = historyRecords.map((r) => ({
-      [t("colDate")]: r.work_date,
+      [t("colDate")]: new Date(`${r.work_date}T00:00:00Z`),
       [t("colWorker")]: r.display_name,
       [t("colProject")]: r.project_name || t("generalWork"),
       [t("colStatus")]: recordStateLabel(r.state, t),
@@ -2733,7 +2727,8 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
       [t("colDuration")]: formatMinutes(r.net_minutes),
     }));
 
-    const ws = XLSX.utils.json_to_sheet(rows);
+    const ws = XLSX.utils.json_to_sheet(rows, { UTC: true, dateNF: "d mmm yyyy" });
+    ws["!cols"] = [{ wch: 12 }]; // Excel shows #### when a date does not fit.
     XLSX.utils.book_append_sheet(wb, ws, t("historyTabShort"));
     XLSX.writeFile(wb, `FieldHours_${t("historyTabShort")}_${new Date().toISOString().slice(0, 10)}.xlsx`);
   };
@@ -2844,7 +2839,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                     <p className="truncate text-xs text-muted-foreground">{request.email}</p>
                     <p className="mt-1 text-xs text-muted-foreground">
                       {googleRequestLabel(request.requestType, t)}
-                      {request.requestedAt ? ` · ${new Date(request.requestedAt).toLocaleString(locales[lang])}` : ""}
+                      {request.requestedAt ? ` · ${formatRecordedDateTime(request.requestedAt, user.timezone, lang)}` : ""}
                     </p>
                   </div>
                   <div className="flex w-full shrink-0 gap-2 sm:w-auto">
@@ -2888,7 +2883,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold">{request.displayName}</p>
                       <p className="truncate text-xs text-muted-foreground">{request.email}</p>
-                      <p className="mt-1 text-xs text-muted-foreground">{request.requestedAt ? new Date(request.requestedAt).toLocaleString(locales[lang]) : ""}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">{formatRecordedDateTime(request.requestedAt, user.timezone, lang)}</p>
                     </div>
                     <div className="flex w-full shrink-0 gap-2 sm:w-auto">
                       <button
@@ -2978,11 +2973,11 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                 <dl className="mt-4 grid gap-3 border-t border-border pt-4 text-xs">
                   <div>
                     <dt className="text-muted-foreground">{t("colRequested")}</dt>
-                    <dd className="mt-1 font-medium">{new Date(item.requestedAt).toLocaleString(locales[lang])}</dd>
+                    <dd className="mt-1 font-medium">{formatRecordedDateTime(item.requestedAt, user.timezone, lang)}</dd>
                   </div>
                   <div>
                     <dt className="text-muted-foreground">{t("colReviewedBy")}</dt>
-                    <dd className="mt-1 font-medium">{item.reviewerName ?? "—"}{item.reviewedAt ? ` · ${new Date(item.reviewedAt).toLocaleString(locales[lang])}` : ""}</dd>
+                    <dd className="mt-1 font-medium">{item.reviewerName ?? "—"}{item.reviewedAt ? ` · ${formatRecordedDateTime(item.reviewedAt, user.timezone, lang)}` : ""}</dd>
                   </div>
                   {item.reason && (
                     <div>
@@ -3014,8 +3009,8 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                     <td className="px-4 py-3 font-semibold">{item.category === "google" ? `Google · ${googleRequestLabel(item.requestType, t)}` : t("resetPassword")}</td>
                     <td className="px-4 py-3"><p className="font-semibold">{item.displayName}</p><p className="text-muted-foreground">{item.email}</p></td>
                     <td className="px-4 py-3"><span className="rounded-full bg-muted px-2 py-1 font-semibold">{requestStatusLabel(item.status, t)}</span></td>
-                    <td className="px-4 py-3 whitespace-nowrap">{new Date(item.requestedAt).toLocaleString(locales[lang])}</td>
-                    <td className="px-4 py-3">{item.reviewerName ?? "—"}{item.reviewedAt ? <p className="text-muted-foreground">{new Date(item.reviewedAt).toLocaleString(locales[lang])}</p> : null}</td>
+                    <td className="px-4 py-3 whitespace-nowrap">{formatRecordedDateTime(item.requestedAt, user.timezone, lang)}</td>
+                    <td className="px-4 py-3">{item.reviewerName ?? "—"}{item.reviewedAt ? <p className="text-muted-foreground">{formatRecordedDateTime(item.reviewedAt, user.timezone, lang)}</p> : null}</td>
                     <td className="max-w-[220px] px-4 py-3 text-muted-foreground">{item.reason ? serverText(item.reason, lang) : "—"}</td>
                   </tr>
                 ))}
@@ -3275,7 +3270,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                     <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-border pt-4 text-xs">
                       <div>
                         <dt className="text-muted-foreground">{t("colDate")}</dt>
-                        <dd className="mt-1 font-medium">{record.work_date}</dd>
+                        <dd className="mt-1 font-medium">{formatCalendarDate(record.work_date, lang)}</dd>
                       </div>
                       <div>
                         <dt className="text-muted-foreground">{t("colBreak")}</dt>
@@ -3300,7 +3295,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                               setPhotoModal({
                                 photo: event.photo,
                                 title: `${record.display_name} — ${t("takeSelfieTitle")}`,
-                                subtitle: `${record.work_date} ${formatRecordedTime(record.clock_in_at, user.timezone, lang)}`,
+                                subtitle: `${formatCalendarDate(record.work_date, lang)} ${formatRecordedTime(record.clock_in_at, user.timezone, lang)}`,
                               });
                             }
                           }}
@@ -3374,7 +3369,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                     )}
                     {historyRecords.map((r) => (
                       <tr key={r.id} className="hover:bg-muted/30 transition">
-                        <td className="px-6 py-4 font-medium whitespace-nowrap">{r.work_date}</td>
+                        <td className="px-6 py-4 font-medium whitespace-nowrap">{formatCalendarDate(r.work_date, lang)}</td>
                         <td className="px-6 py-4 font-semibold text-foreground">{r.display_name}</td>
                         <td className="px-6 py-4 text-xs font-medium text-muted-foreground">
                           {r.project_name || t("generalWork")}
@@ -3415,7 +3410,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                                     setPhotoModal({
                                       photo: ev.photo,
                                       title: `${r.display_name} — ${t("takeSelfieTitle")}`,
-                                      subtitle: `${r.work_date} ${formatRecordedTime(r.clock_in_at, user.timezone, lang)}`,
+                                      subtitle: `${formatCalendarDate(r.work_date, lang)} ${formatRecordedTime(r.clock_in_at, user.timezone, lang)}`,
                                     });
                                   }
                                 }}
@@ -3608,7 +3603,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                       <article key={shift.id} className="p-4">
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
-                            <p className="text-xs font-semibold">{shift.work_date}</p>
+                            <p className="text-xs font-semibold">{formatCalendarDate(shift.work_date, lang)}</p>
                             <p className="mt-1 truncate text-xs text-muted-foreground">{shift.project_name || t("generalWork")}</p>
                           </div>
                           <p className="shrink-0 font-mono text-sm font-bold">{formatMinutes(shift.net_minutes)}</p>
@@ -3660,7 +3655,7 @@ function AdminView({ user, onSignOut }: { user: SessionUser; onSignOut: () => vo
                       )}
                       {selectedPersonHistory.map((s) => (
                         <tr key={s.id} className="hover:bg-muted/20">
-                          <td className="px-4 py-2.5 font-medium">{s.work_date}</td>
+                          <td className="px-4 py-2.5 font-medium whitespace-nowrap">{formatCalendarDate(s.work_date, lang)}</td>
                           <td className="px-4 py-2.5 text-muted-foreground">{s.project_name || t("generalWork")}</td>
                           <td className="px-4 py-2.5 font-mono">
                             {formatRecordedTime(s.clock_in_at, user.timezone, lang)}

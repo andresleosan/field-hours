@@ -512,17 +512,11 @@ export function formatMinutes(minutes: number): string {
   return `${h}h ${String(m).padStart(2, "0")}m`;
 }
 
-export function formatCalendarDate(value: string, timezone: string, lang: Language): string {
-  const date = new Date(`${value}T12:00:00Z`);
+/** A day of the calendar, such as "2026-12-31": it is the same day in every time zone. */
+export function formatCalendarDate(value: string, lang: Language): string {
+  const date = new Date(`${value}T00:00:00Z`);
   if (!Number.isFinite(date.getTime())) return value;
-  try {
-    return new Intl.DateTimeFormat(locales[lang], {
-      timeZone: timezone,
-      dateStyle: "medium",
-    }).format(date);
-  } catch {
-    return value;
-  }
+  return new Intl.DateTimeFormat(locales[lang], { timeZone: "UTC", dateStyle: "medium" }).format(date);
 }
 
 export function formatRecordedTime(
@@ -557,7 +551,7 @@ export function formatRecordedDateTime(
   try {
     return new Intl.DateTimeFormat(locales[lang], {
       timeZone: timezone,
-      dateStyle: "short",
+      dateStyle: "medium",
       timeStyle: "short",
     }).format(date);
   } catch {

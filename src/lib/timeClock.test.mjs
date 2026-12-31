@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const require = createRequire(import.meta.url);
 const esbuild = await import(pathToFileURL(require.resolve("esbuild", { paths: [dirname(require.resolve("lovable-tagger"))] })).href);
 const out = await esbuild.build({ entryPoints: [fileURLToPath(new URL("./timeClock.ts", import.meta.url))], bundle: true, format: "esm", platform: "neutral", write: false });
-const { formatWorkedDuration, workedTodayMinutes } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString("base64")}`);
+const { formatCalendarDate, formatRecordedDateTime, formatWorkedDuration, workedTodayMinutes } = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString("base64")}`);
 
 test("E13: the worked-time counter stops 24 hours after clock-in", () => {
   const events = [{ id: "1", type: "clock_in", at: "2026-09-25T08:00:00.000Z" }];
@@ -43,4 +43,11 @@ test("worked today adds the finished shifts of the day to the one on screen, eac
   // It began yesterday: its own time while it is open, and no longer today's once it is finished.
   assert.equal(worked([recorded("a", "2026-12-31", 60)], [onScreen("night", "working", "30T10:00")]), 60 + 18 * 60);
   assert.equal(worked([recorded("a", "2026-12-31", 60)], [onScreen("night", "complete", "30T10:00", "30T18:00"), nothing]), 60);
+});
+
+test("dates are written as in each language: 31 Dec 2026 in British English", () => {
+  assert.equal(formatCalendarDate("2026-12-31", "en"), "31 Dec 2026");
+  assert.equal(formatCalendarDate("2026-12-31", "es"), "31 dic 2026");
+  assert.equal(formatCalendarDate("2026-12-31", "pt"), "31/12/2026");
+  assert.equal(formatRecordedDateTime("2026-12-31T14:30:00.000Z", "Europe/Jersey", "en"), "31 Dec 2026, 14:30");
 });

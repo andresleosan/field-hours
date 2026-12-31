@@ -1,4 +1,6 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
+import * as XLSX from "xlsx";
 import { expectCsrfOnWrites, expectNoExternalRequests, installAdminApi } from "./support/mockApi";
 
 test.use({ viewport: { width: 390, height: 844 } });
@@ -139,4 +141,20 @@ test("Select Period sends inclusive dates, keeps existing filters and blocks rev
   expect(latestQuery().get("user_id")).toBe("worker-1");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expectNoExternalRequests(api);
+});
+
+test("the Excel report has real dates, with its columns and states in the chosen language", async ({ context, page }) => {
+  await installAdminApi(context, { denseData: true, language: "es" });
+  await page.goto("/clock?section=history");
+  await expect(page.getByTestId("admin-history-record").first()).toBeAttached();
+
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Exportar a Excel" }).click();
+  const report = await downloading;
+  expect(report.suggestedFilename()).toMatch(/^FieldHours_Jornadas_/);
+  const sheet = XLSX.read(await readFile(await report.path())).Sheets.Jornadas;
+  expect([sheet.A1.v, sheet.B1.v, sheet.D1.v]).toEqual(["Fecha", "Trabajador", "Estado"]);
+  expect(sheet.D2.v).toBe("Completada");
+  // A number with a date format: Excel shows it in its own language and sorts it.
+  expect(sheet.A2).toMatchObject({ t: "n", w: "24 Aug 2026" });
 });

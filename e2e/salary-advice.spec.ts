@@ -84,7 +84,7 @@ test("admin selects a Monday-to-Sunday week and downloads a Salary Advice PDF wi
   for (const requiredText of [
     "Salary Advice",
     "Field Hours Test",
-    "Period: 2026-08-24 to 2026-08-30",
+    "Period: 24 Aug 2026 to 30 Aug 2026",
     "Weekly - Monday to Sunday",
     "ESTIMATE",
     "informational document",
@@ -110,7 +110,7 @@ test("admin selects a Monday-to-Sunday week and downloads a Salary Advice PDF wi
 
   await expect(page.getByRole("status")).toContainText(`PDF downloaded: ${filename}`);
   await expect(page.getByRole("heading", { name: "Downloaded document summary" })).toBeVisible();
-  await expect(page.getByText("Worker Test · 2026-08-24 – 2026-08-30", { exact: true })).toBeVisible();
+  await expect(page.getByText("Worker Test · 24 Aug 2026 – 30 Aug 2026", { exact: true })).toBeVisible();
   await expect(page.getByText("£800.00", { exact: true }).filter({ visible: true })).toBeVisible();
   await expect(page.getByText("£184.00", { exact: true }).filter({ visible: true })).toBeVisible();
   await expect(page.getByText("£616.00", { exact: true }).filter({ visible: true })).toBeVisible();

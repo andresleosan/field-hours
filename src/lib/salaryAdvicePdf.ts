@@ -176,6 +176,7 @@ export async function createSalaryAdvicePdf(
     maximumFractionDigits: 2,
     useGrouping: true,
   }).format(value)}`;
+  const day = (value: string) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${value}T00:00:00Z`));
   const hours = Number.isInteger(advice.allowance.hours * 100)
     ? advice.allowance.hours.toFixed(2)
     : advice.allowance.hours.toFixed(4);
@@ -249,8 +250,8 @@ export async function createSalaryAdvicePdf(
   } else {
     drawText(page, "Employer and employee identity: see page 2", margin + 8, height - 98, 9, bold);
   }
-  drawText(page, `Period: ${advice.period.start} to ${advice.period.end}`, width - margin - 270, height - 94, 9, bold);
-  drawText(page, `Pay date: ${advice.period.payDate}`, width - margin - 270, height - 109, 9, regular);
+  drawText(page, `Period: ${day(advice.period.start)} to ${day(advice.period.end)}`, width - margin - 270, height - 94, 9, bold);
+  drawText(page, `Pay date: ${day(advice.period.payDate)}`, width - margin - 270, height - 109, 9, regular);
   drawText(page, advice.period.type === "weekly" ? "Weekly - Monday to Sunday" : "Monthly - calendar month", width - margin - 270, height - 124, 8, regular, muted);
 
   const tableTop = height - 148;
@@ -267,7 +268,7 @@ export async function createSalaryAdvicePdf(
   drawRightText(page, "Amount", width - margin - 12, tableTop - 18, 9, bold);
 
   drawText(page, advice.allowance.description, margin + 10, tableTop - 54, 10, regular);
-  drawText(page, `${advice.allowance.shiftCount} completed shift${advice.allowance.shiftCount === 1 ? "" : "s"} - £${advice.allowance.hourlyRate.toFixed(2)} / hour`, margin + 10, tableTop - 69, 7.5, regular, muted);
+  drawText(page, `${advice.allowance.shiftCount} completed shift${advice.allowance.shiftCount === 1 ? "" : "s"} - ${money(advice.allowance.hourlyRate)} / hour`, margin + 10, tableTop - 69, 7.5, regular, muted);
   drawText(page, hours, margin + leftWidth - 135, tableTop - 54, 10, regular);
   drawRightText(page, money(advice.allowance.amount), rightX - 12, tableTop - 54, 10, regular);
 
@@ -327,7 +328,7 @@ export async function createSalaryAdvicePdf(
     drawText(detailPage, "Salary Advice - full identity and notes", margin + 12, height - 62, 16, bold);
     detailPage.drawRectangle({ x: width - margin - 112, y: height - 68, width: 102, height: 22, color: soft, borderColor: accent, borderWidth: 0.8 });
     drawText(detailPage, "ESTIMATE", width - margin - 91, height - 61, 8, bold, accent);
-    drawText(detailPage, `Period: ${advice.period.start} to ${advice.period.end}`, margin + 12, height - 94, 8, regular, muted);
+    drawText(detailPage, `Period: ${day(advice.period.start)} to ${day(advice.period.end)}`, margin + 12, height - 94, 8, regular, muted);
     let cursor = height - 122;
     const detail = (label: string, value: string) => {
       drawText(detailPage, label, margin + 8, cursor, 8, bold, accent);
