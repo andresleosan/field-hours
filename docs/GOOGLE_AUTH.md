@@ -21,6 +21,13 @@ wrangler secret put GOOGLE_CLIENT_ID
 wrangler secret put GOOGLE_CLIENT_SECRET
 ```
 
+Las cuentas que siempre administran entran con Google sin esperar aprobación, y si no tenían cuenta o eran de trabajador quedan de
+administrador en ese momento. Sus correos, separados por comas, van en otro secreto; nunca en este repositorio:
+
+```bash
+wrangler secret put ADMIN_EMAILS
+```
+
 `GOOGLE_REDIRECT_URI` y `APP_ORIGIN` están en `cloudflare/wrangler.jsonc`; deben coincidir con el entorno desplegado. El secreto nunca se imprime ni se envía al navegador.
 
 ## Flujo

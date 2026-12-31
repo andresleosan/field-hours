@@ -3,6 +3,7 @@ interface Env {
   GOOGLE_CLIENT_ID: string;
   GOOGLE_CLIENT_SECRET: string;
   GOOGLE_REDIRECT_URI: string;
+  ADMIN_EMAILS?: string;
   PASSWORD_PEPPER_CURRENT: string;
   PASSWORD_PEPPER_LEGACY?: string;
   PAYROLL_ENCRYPTION_KEY?: string;

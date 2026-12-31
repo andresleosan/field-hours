@@ -265,6 +265,47 @@ async function organizationIdForNewRequest(env: Env): Promise<string> {
   return row.id;
 }
 
+/** The accounts that always run this Field Hours. They are a secret of the Worker (ADMIN_EMAILS, with commas), never written in the code. */
+export function isStandingAdmin(env: Env, email: string): boolean {
+  return email.length > 0 && (env.ADMIN_EMAILS ?? "").toLowerCase().split(/[\s,]+/).includes(email);
+}
+
+/** They wait for nobody's approval, because Google has verified the address: their account is made, opened again or given its role here. */
+export async function admitStandingAdmin(env: Env, { email, displayName, googleSubject }: { email: string; displayName: string; googleSubject: string }): Promise<void> {
+  const account = await env.DB.prepare(
+    `SELECT u.id, m.organization_id AS organizationId, m.role, g.google_subject AS googleSubject, u.disabled_at AS disabledAt
+     FROM workforce_users u
+     JOIN workforce_memberships m ON m.user_id = u.id
+     LEFT JOIN workforce_google_identities g ON g.user_id = u.id
+     WHERE g.google_subject = ?1 OR u.email = ?2 ORDER BY g.google_subject = ?1 DESC LIMIT 1`,
+  ).bind(googleSubject, email).first<{ id: string; organizationId: string; role: string; googleSubject: string | null; disabledAt: string | null }>();
+  if (account?.role === "admin" && account.googleSubject === googleSubject && !account.disabledAt) return;
+
+  const now = new Date().toISOString();
+  const userId = account?.id ?? crypto.randomUUID();
+  const organizationId = account?.organizationId ?? await organizationIdForNewRequest(env);
+  const password = account ? null : await createCurrentPasswordRecord(env, randomToken(32));
+  await env.DB.batch([
+    ...(password ? [
+      env.DB.prepare(
+        "INSERT INTO workforce_users (id, email, password_salt, password_hash, password_iterations, must_change_password) VALUES (?1, ?2, ?3, ?4, ?5, 0)",
+      ).bind(userId, email, password.salt, password.hash, password.iterations),
+      env.DB.prepare("INSERT INTO workforce_memberships (organization_id, user_id, role, display_name) VALUES (?1, ?2, 'admin', ?3)").bind(organizationId, userId, displayName),
+    ] : [
+      env.DB.prepare("UPDATE workforce_users SET disabled_at = NULL WHERE id = ?1").bind(userId),
+      env.DB.prepare("UPDATE workforce_memberships SET role = 'admin' WHERE organization_id = ?1 AND user_id = ?2").bind(organizationId, userId),
+    ]),
+    env.DB.prepare("DELETE FROM workforce_google_identities WHERE user_id = ?1").bind(userId),
+    env.DB.prepare("INSERT INTO workforce_google_identities (user_id, google_subject, google_email) VALUES (?1, ?2, ?3)").bind(userId, googleSubject, email),
+    env.DB.prepare(
+      "UPDATE workforce_auth_requests SET status = 'approved', existing_user_id = ?1, reviewed_at = ?2, reviewed_by = ?1 WHERE email = ?3 AND status = 'pending'",
+    ).bind(userId, now, email),
+    env.DB.prepare(
+      "INSERT INTO workforce_audit_events (organization_id, actor_user_id, action, subject_id, metadata_json) VALUES (?1, ?2, 'account.standing_admin.admitted', ?2, ?3)",
+    ).bind(organizationId, userId, JSON.stringify({ email })),
+  ]);
+}
+
 export async function googleCallback(env: Env, request: Request): Promise<{ location: string; cookies: string[] }> {
   const url = new URL(request.url);
   const state = url.searchParams.get("state") ?? "";
@@ -303,6 +344,7 @@ export async function googleCallback(env: Env, request: Request): Promise<{ loca
       ? claims.name.trim().slice(0, 120)
       : (email.split("@")[0] ?? "user").slice(0, 120);
 
+    if (row.mode === "signin" && isStandingAdmin(env, email)) await admitStandingAdmin(env, { email, displayName, googleSubject: claims.sub });
     const identity = await env.DB.prepare(
       "SELECT user_id AS userId FROM workforce_google_identities WHERE google_subject = ?1 LIMIT 1",
     ).bind(claims.sub).first<{ userId: string }>();
