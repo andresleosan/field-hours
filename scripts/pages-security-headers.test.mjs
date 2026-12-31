@@ -73,3 +73,17 @@ test("Pages without its API binding says so instead of reaching another environm
   );
   assert.equal(response.status, 503);
 });
+
+test("the addresses of the construction part open Jobsite Jedi, and the rest stay here", async () => {
+  const env = { ASSETS: { fetch: async () => new Response("app") } };
+  const open = (path) => pagesWorker.fetch(new Request(`https://field-hours.pages.dev${path}`), env);
+  for (const path of ["/buildtrack", "/auth", "/dashboard", "/builders", "/managers", "/project/any", "/statements", "/storage/", "/invite?code=OLD"]) {
+    const response = await open(path);
+    assert.equal(response.status, 302, path);
+    assert.equal(response.headers.get("location"), "https://jobsite-jedi.pages.dev/", path);
+    assert.equal(response.headers.get("x-frame-options"), "DENY", path);
+  }
+  for (const path of ["/", "/join?token=x", "/clock", "/assets/auth.js", "/projects"]) {
+    assert.equal((await open(path)).status, 200, path);
+  }
+});

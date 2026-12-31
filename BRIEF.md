@@ -2,7 +2,7 @@
 
 ## Resumen
 
-Field Hours es una aplicación web/PWA para gestionar personal y operaciones de obra: fichaje móvil con evidencia de ubicación, jornadas y descansos, proyectos, historial y reportes, y generación documental de Salary Advice para Jersey. El repositorio también conserva los módulos BuildTrack de gestión de proyectos, trabajos, materiales, herramientas, facturas e invitaciones.
+Field Hours es una aplicación web/PWA para gestionar personal y operaciones de obra: fichaje móvil con evidencia de ubicación, jornadas y descansos, proyectos, historial y reportes, y generación documental de Salary Advice para Jersey. La gestión de obra (BuildTrack) salió de aquí el 31 de diciembre de 2026 y es la aplicación Jobsite Jedi, con su propia base.
 
 ## Usuarios objetivo
 
@@ -23,7 +23,6 @@ Centralizar en una experiencia móvil y auditable la jornada laboral y la operac
 - Perfil fiscal cifrado por trabajador, datos identificativos del negocio y reglas estimadas de Jersey 2026 y 2027.
 - Cálculo explícito de un trabajador y un periodo semanal (lunes a domingo) o mensual (mes calendario), seguido de descarga directa de Salary Advice.
 - Instalación de la PWA desde el panel de cualquier usuario, incluida la experiencia Android compatible.
-- Módulos BuildTrack para jobs, materiales, herramientas, facturas, reportes e invitaciones.
 - Interfaz responsive, multi-idioma y orientada a uso móvil en obra.
 
 ## Prioridad actual

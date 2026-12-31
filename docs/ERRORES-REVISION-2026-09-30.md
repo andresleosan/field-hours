@@ -60,6 +60,8 @@ Estado: ⬜ pendiente · 🔧 en curso · ✅ arreglado (commit) · ⏸️ neces
 
 `e2e/buildtrack.spec.ts` compila la web en las mismas condiciones que Vercel (las dos variables vacías) y abre cada página de BuildTrack: es lo que faltaba para que E27 no pasara inadvertido.
 
+**31 de diciembre de 2026: BuildTrack salió de Field Hours.** Sus pantallas dejaban que quien se registrara escribiera su propio rol en la base vieja, y Jobsite Jedi ya hace lo mismo con base propia y sin ese problema. Sus direcciones llevan allí (`public/_worker.js`), nada de esa parte se publica (`e2e/buildtrack.spec.ts` lo comprueba) y la política de la página ya no permite hablar con aquella base. La base vieja no se tocó.
+
 ## Verificación final (2026-09-30)
 
 - `npm run test:worker`: 58/58 (tras E13) ✅ (incluye `cloudflare/test/d1Constraints.test.mjs` contra D1 local real)

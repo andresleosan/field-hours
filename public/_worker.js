@@ -1,5 +1,5 @@
 const SECURITY_HEADERS = {
-  "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.workers.dev https://*.openstreetmap.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; worker-src 'self' blob:; manifest-src 'self'",
+  "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.workers.dev https://*.openstreetmap.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; worker-src 'self' blob:; manifest-src 'self'",
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
   "Referrer-Policy": "no-referrer",
@@ -8,6 +8,9 @@ const SECURITY_HEADERS = {
   "Cross-Origin-Resource-Policy": "same-origin",
   "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
 };
+
+// The construction part that used to be here is an application of its own, with its own database.
+const MOVED = /^\/(auth|builders|buildtrack|dashboard|invite|managers|project|statements|storage)(\/|$)/;
 
 function withSecurityHeaders(response) {
   const securedResponse = new Response(response.body, response);
@@ -26,6 +29,8 @@ export default {
         ? env.API.fetch(request)
         : Response.json({ error: "API_NOT_BOUND", message: "The service is not available right now." }, { status: 503 });
     }
+
+    if (MOVED.test(url.pathname)) return withSecurityHeaders(Response.redirect("https://jobsite-jedi.pages.dev/", 302));
 
     const response = await env.ASSETS.fetch(request);
     return withSecurityHeaders(response);
