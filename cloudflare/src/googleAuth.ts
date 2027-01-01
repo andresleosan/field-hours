@@ -80,6 +80,13 @@ function appRedirect(env: Env, status: "success" | "pending" | "error", code?: s
   return `${appOrigin}/?${params.toString()}`;
 }
 
+/** The browser is on its way to Google or back: whatever fails returns to the page with a notice, never to a page of JSON. */
+function googleFailure(env: Env, error: unknown): string {
+  const code = error instanceof ApiError ? error.code : "GOOGLE_UNAVAILABLE";
+  if (!(error instanceof ApiError) || error.status >= 500) console.error(JSON.stringify({ level: "error", event: "google_auth_failed", code }));
+  return appRedirect(env, "error", code.toLowerCase());
+}
+
 function base64UrlToBytes(value: string): Uint8Array {
   const normalized = value.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(value.length / 4) * 4, "=");
   const binary = atob(normalized);
@@ -168,6 +175,14 @@ async function exchangeCode(env: Env, code: string): Promise<string> {
 }
 
 export async function startGoogleAuth(env: Env, request: Request, modeValue: string | null): Promise<{ location: string; cookies: string[] }> {
+  try {
+    return await openGoogle(env, request, modeValue);
+  } catch (error) {
+    return { location: googleFailure(env, error), cookies: [] };
+  }
+}
+
+async function openGoogle(env: Env, request: Request, modeValue: string | null): Promise<{ location: string; cookies: string[] }> {
   const { clientId, redirectUri } = googleConfig(env);
   if (modeValue !== null && modeValue !== "signin" && modeValue !== "link") {
     throw new ApiError(400, "INVALID_INPUT", "The Google sign-in mode is invalid.");
@@ -402,8 +417,7 @@ export async function googleCallback(env: Env, request: Request): Promise<{ loca
     });
     return { location: appRedirect(env, "pending"), cookies: clearState };
   } catch (error) {
-    if (error instanceof ApiError) return { location: appRedirect(env, "error", error.code.toLowerCase()), cookies: clearState };
-    return { location: appRedirect(env, "error", "google_unavailable"), cookies: clearState };
+    return { location: googleFailure(env, error), cookies: clearState };
   }
 }
 
