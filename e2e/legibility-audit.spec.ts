@@ -78,6 +78,8 @@ test("mobile dialogs remain legible at 390x844", async ({ context, page }, testI
   await page.goto("/clock?section=history");
 
   const addWorkday = page.getByRole("button", { name: "Add shift", exact: true });
+  // The button is off until the people load, and a button that is off does not take the focus.
+  await expect(addWorkday).toBeEnabled();
   await addWorkday.focus();
   await page.keyboard.press("Enter");
   const workdayDialog = page.getByRole("dialog", { name: "Add a shift" });
